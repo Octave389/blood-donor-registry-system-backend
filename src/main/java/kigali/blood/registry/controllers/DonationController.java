@@ -7,6 +7,7 @@ import kigali.blood.registry.services.DonationService;
 import kigali.blood.registry.services.DonorService;
 import kigali.blood.registry.utils.ApiResponses;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -69,6 +70,26 @@ public class DonationController {
             return ApiResponses.message("End date cannot be before start date", HttpStatus.BAD_REQUEST);
         } else {
             return ResponseEntity.ok(donationService.getDonationsBetween(startDate, endDate));
+        }
+    }
+
+    // F1
+    @GetMapping("/stats/by-status")
+    public ResponseEntity<?> getDonationCountsByStatus() {
+        return ResponseEntity.ok(donationService.getDonationCountsByStatus());
+    }
+
+    // F2
+    @PatchMapping("/cancel-day")
+    public ResponseEntity<?> cancelDay(@RequestParam UUID collectionOfficerId,
+                                       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+
+        String message = donationService.cancelDay(collectionOfficerId, date);
+
+        if (message.equals(CollectionOfficerService.NOT_FOUND)) {
+            return ApiResponses.message(message, HttpStatus.NOT_FOUND);
+        } else {
+            return ApiResponses.message(message, HttpStatus.OK);
         }
     }
 

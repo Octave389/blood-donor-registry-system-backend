@@ -178,6 +178,24 @@ public class DonationService {
         return donationRepo.findByDonationDateBetweenOrderByDonationDateAsc(start, end);
     }
 
+    // F1
+    public List<Object[]> getDonationCountsByStatus() {
+        return donationRepo.countDonationsPerStatus();
+    }
+
+    // F2: @Transactional is required around the @Modifying UPDATE
+    @Transactional
+    public String cancelDay(UUID collectionOfficerId, LocalDate date) {
+
+        if (!collectionOfficerRepo.existsById(collectionOfficerId)) {
+            return CollectionOfficerService.NOT_FOUND;
+        }
+
+        int cancelled = donationRepo.cancelDay(collectionOfficerId, date);
+
+        return cancelled + " donations cancelled";
+    }
+
     @Transactional
     public String deleteDonation(UUID id) {
 
