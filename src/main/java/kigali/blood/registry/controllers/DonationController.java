@@ -1,0 +1,88 @@
+package kigali.blood.registry.controllers;
+
+import kigali.blood.registry.models.Donation;
+import kigali.blood.registry.services.CollectionOfficerService;
+import kigali.blood.registry.services.DonationService;
+import kigali.blood.registry.services.DonorService;
+import kigali.blood.registry.utils.ApiResponses;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Optional;
+import java.util.UUID;
+
+@RestController
+@RequestMapping({"/api/donations", "/api/donation"})
+@RequiredArgsConstructor
+public class DonationController {
+
+    private final DonationService donationService;
+
+    @PostMapping("/save")
+    public ResponseEntity<?> saveDonation(@RequestBody Donation donation) {
+
+        String message = donationService.saveDonation(donation);
+
+        if (message.equals(DonationService.SAVED)) {
+            return ApiResponses.message(message, HttpStatus.CREATED);
+        } else if (message.equals(DonorService.NOT_FOUND) || message.equals(CollectionOfficerService.NOT_FOUND)) {
+            return ApiResponses.message(message, HttpStatus.NOT_FOUND);
+        } else {
+            return ApiResponses.message(message, HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<?> getAllDonations() {
+        return ResponseEntity.ok(donationService.getAllDonations());
+    }
+
+    @GetMapping("/{donationId}")
+    public ResponseEntity<?> getDonationById(@PathVariable UUID donationId) {
+
+        Optional<Donation> donation = donationService.getDonationById(donationId);
+
+        if (donation.isPresent()) {
+            return ResponseEntity.ok(donation.get());
+        } else {
+            return ApiResponses.message(DonationService.NOT_FOUND, HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PutMapping("/update/{donationId}")
+    public ResponseEntity<?> updateDonation(@PathVariable UUID donationId, @RequestBody Donation donation) {
+
+        String message = donationService.updateDonation(donationId, donation);
+
+        if (message.equals(DonationService.UPDATED)) {
+            return ApiResponses.message(message, HttpStatus.OK);
+        } else if (message.equals(DonationService.NOT_FOUND)
+                || message.equals(DonorService.NOT_FOUND)
+                || message.equals(CollectionOfficerService.NOT_FOUND)) {
+            return ApiResponses.message(message, HttpStatus.NOT_FOUND);
+        } else {
+            return ApiResponses.message(message, HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @DeleteMapping("/delete/{donationId}")
+    public ResponseEntity<?> deleteDonation(@PathVariable UUID donationId) {
+
+        String message = donationService.deleteDonation(donationId);
+
+        if (message.equals(DonationService.DELETED)) {
+            return ApiResponses.message(message, HttpStatus.OK);
+        } else {
+            return ApiResponses.message(message, HttpStatus.NOT_FOUND);
+        }
+    }
+}

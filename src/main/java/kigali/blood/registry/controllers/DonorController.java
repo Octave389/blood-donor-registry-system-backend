@@ -1,0 +1,88 @@
+package kigali.blood.registry.controllers;
+
+import kigali.blood.registry.models.Donor;
+import kigali.blood.registry.services.DonorService;
+import kigali.blood.registry.utils.ApiResponses;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Optional;
+import java.util.UUID;
+
+@RestController
+@RequestMapping({"/api/donors", "/api/donor"})
+@RequiredArgsConstructor
+public class DonorController {
+
+    private final DonorService donorService;
+
+    @PostMapping("/save")
+    public ResponseEntity<?> saveDonor(@RequestBody Donor donor) {
+
+        String message = donorService.saveDonor(donor);
+
+        if (message.equals(DonorService.SAVED)) {
+            return ApiResponses.message(message, HttpStatus.CREATED);
+        } else if (message.equals(DonorService.DONOR_NUMBER_TAKEN)) {
+            return ApiResponses.message(message, HttpStatus.CONFLICT);
+        } else {
+            return ApiResponses.message(message, HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<?> getAllDonors() {
+        return ResponseEntity.ok(donorService.getAllDonors());
+    }
+
+    @GetMapping("/{donorId}")
+    public ResponseEntity<?> getDonorById(@PathVariable UUID donorId) {
+
+        Optional<Donor> donor = donorService.getDonorById(donorId);
+
+        if (donor.isPresent()) {
+            return ResponseEntity.ok(donor.get());
+        } else {
+            return ApiResponses.message(DonorService.NOT_FOUND, HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PutMapping("/update/{donorId}")
+    public ResponseEntity<?> updateDonor(@PathVariable UUID donorId, @RequestBody Donor donor) {
+
+        String message = donorService.updateDonor(donorId, donor);
+
+        if (message.equals(DonorService.UPDATED)) {
+            return ApiResponses.message(message, HttpStatus.OK);
+        } else if (message.equals(DonorService.NOT_FOUND)) {
+            return ApiResponses.message(message, HttpStatus.NOT_FOUND);
+        } else if (message.equals(DonorService.DONOR_NUMBER_TAKEN)) {
+            return ApiResponses.message(message, HttpStatus.CONFLICT);
+        } else {
+            return ApiResponses.message(message, HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @DeleteMapping("/delete/{donorId}")
+    public ResponseEntity<?> deleteDonor(@PathVariable UUID donorId) {
+
+        String message = donorService.deleteDonor(donorId);
+
+        if (message.equals(DonorService.DELETED)) {
+            return ApiResponses.message(message, HttpStatus.OK);
+        } else if (message.equals(DonorService.NOT_FOUND)) {
+            return ApiResponses.message(message, HttpStatus.NOT_FOUND);
+        } else {
+            return ApiResponses.message(message, HttpStatus.CONFLICT);
+        }
+    }
+}
