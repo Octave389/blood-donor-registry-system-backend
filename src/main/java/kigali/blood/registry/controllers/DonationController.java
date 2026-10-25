@@ -1,6 +1,7 @@
 package kigali.blood.registry.controllers;
 
 import kigali.blood.registry.models.Donation;
+import kigali.blood.registry.models.DonationStatus;
 import kigali.blood.registry.services.CollectionOfficerService;
 import kigali.blood.registry.services.DonationService;
 import kigali.blood.registry.services.DonorService;
@@ -15,8 +16,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -44,6 +47,26 @@ public class DonationController {
     @GetMapping("/all")
     public ResponseEntity<?> getAllDonations() {
         return ResponseEntity.ok(donationService.getAllDonations());
+    }
+
+    // B2
+    @GetMapping("/by-status")
+    public ResponseEntity<?> getDonationsByStatus(@RequestParam DonationStatus status) {
+        return ResponseEntity.ok(donationService.getDonationsByStatus(status));
+    }
+
+    // B3: the dates arrive as ISO text and are parsed here; a bad date is answered by ApiExceptionHandler
+    @GetMapping("/between")
+    public ResponseEntity<?> getDonationsBetween(@RequestParam String start, @RequestParam String end) {
+
+        LocalDate startDate = LocalDate.parse(start.trim());
+        LocalDate endDate = LocalDate.parse(end.trim());
+
+        if (endDate.isBefore(startDate)) {
+            return ApiResponses.message("End date cannot be before start date", HttpStatus.BAD_REQUEST);
+        } else {
+            return ResponseEntity.ok(donationService.getDonationsBetween(startDate, endDate));
+        }
     }
 
     @GetMapping("/{donationId}")

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -42,6 +43,12 @@ public class ApiExceptionHandler {
         } else {
             return ApiResponses.message("Invalid value for " + e.getName(), HttpStatus.BAD_REQUEST);
         }
+    }
+
+    // dates a controller parses itself, e.g. /api/donations/between?start=2026-13-01
+    @ExceptionHandler(DateTimeParseException.class)
+    public ResponseEntity<Map<String, String>> handleBadDate(DateTimeParseException e) {
+        return ApiResponses.message(DATE_FORMAT, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)

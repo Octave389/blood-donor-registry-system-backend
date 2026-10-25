@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -118,6 +119,16 @@ public class DonationService {
 
     public Optional<Donation> getDonationById(UUID id) {
         return donationRepo.findById(id);
+    }
+
+    // B2
+    public List<Donation> getDonationsByStatus(DonationStatus status) {
+        return donationRepo.findByStatusOrderByDonationDateAsc(status);
+    }
+
+    // B3
+    public List<Donation> getDonationsBetween(LocalDate start, LocalDate end) {
+        return donationRepo.findByDonationDateBetweenOrderByDonationDateAsc(start, end);
     }
 
     @Transactional

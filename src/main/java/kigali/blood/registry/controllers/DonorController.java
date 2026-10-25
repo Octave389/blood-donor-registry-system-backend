@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Optional;
@@ -42,6 +43,13 @@ public class DonorController {
     @GetMapping("/all")
     public ResponseEntity<?> getAllDonors() {
         return ResponseEntity.ok(donorService.getAllDonors());
+    }
+
+    // B1: a raw "+" in a query string reaches the server as a space (?bloodGroup=O+ arrives as "O "),
+    // and no blood group contains a space, so spaces are turned back into "+"
+    @GetMapping("/by-blood-group")
+    public ResponseEntity<?> getDonorsByBloodGroup(@RequestParam String bloodGroup) {
+        return ResponseEntity.ok(donorService.getDonorsByBloodGroup(bloodGroup.replace(' ', '+')));
     }
 
     @GetMapping("/{donorId}")

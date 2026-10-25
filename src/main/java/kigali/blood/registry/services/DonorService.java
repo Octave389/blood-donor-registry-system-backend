@@ -93,6 +93,11 @@ public class DonorService {
         return donorRepo.findById(id);
     }
 
+    // B1
+    public List<Donor> getDonorsByBloodGroup(String bloodGroup) {
+        return donorRepo.findByBloodGroupIgnoreCaseOrderByLastNameAsc(bloodGroup.trim());
+    }
+
     @Transactional
     public String deleteDonor(UUID id) {
 
