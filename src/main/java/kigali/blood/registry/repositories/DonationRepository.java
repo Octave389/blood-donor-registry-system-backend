@@ -29,6 +29,11 @@ public interface DonationRepository extends JpaRepository<Donation, UUID> {
 
     boolean existsByCollectionOfficerId(UUID collectionOfficerId);
 
+    // dashboard
+    long countByDonationDate(LocalDate donationDate);
+
+    long countByStatus(DonationStatus status);
+
     // F1 (JPQL): one row per status that occurs, e.g. ["PLEDGED", 4]; a status nobody has forms no group
     @Query("SELECT d.status, COUNT(d) FROM Donation d "
             + "GROUP BY d.status "

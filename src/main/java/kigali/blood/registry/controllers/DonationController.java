@@ -7,6 +7,8 @@ import kigali.blood.registry.services.DonationService;
 import kigali.blood.registry.services.DonorService;
 import kigali.blood.registry.utils.ApiResponses;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -71,6 +73,12 @@ public class DonationController {
         } else {
             return ResponseEntity.ok(donationService.getDonationsBetween(startDate, endDate));
         }
+    }
+
+    // Bonus: Spring Data reads page, size and sort=property,direction (e.g. sort=donationDate,desc)
+    @GetMapping("/page")
+    public ResponseEntity<?> getDonationsPage(@PageableDefault(size = 5, sort = "donationDate") Pageable pageable) {
+        return ResponseEntity.ok(donationService.getDonationsPage(pageable));
     }
 
     // F1

@@ -10,6 +10,8 @@ import kigali.blood.registry.repositories.CollectionOfficerRepository;
 import kigali.blood.registry.repositories.DonationRepository;
 import kigali.blood.registry.repositories.DonorRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -176,6 +178,11 @@ public class DonationService {
     // B3
     public List<Donation> getDonationsBetween(LocalDate start, LocalDate end) {
         return donationRepo.findByDonationDateBetweenOrderByDonationDateAsc(start, end);
+    }
+
+    // Bonus
+    public Page<Donation> getDonationsPage(Pageable pageable) {
+        return donationRepo.findAll(pageable);
     }
 
     // F1

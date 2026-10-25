@@ -3,6 +3,7 @@ package kigali.blood.registry.utils;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -75,6 +76,12 @@ public class ApiExceptionHandler {
         }
 
         return ApiResponses.message("Request body is missing or malformed", HttpStatus.BAD_REQUEST);
+    }
+
+    // an unknown sort property on the paging endpoint, e.g. sort=colour,desc
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<Map<String, String>> handleUnknownSortProperty(PropertyReferenceException e) {
+        return ApiResponses.message("Unknown sort property " + e.getPropertyName(), HttpStatus.BAD_REQUEST);
     }
 
     // last line of defence, e.g. two requests saving the same donor number at the same moment

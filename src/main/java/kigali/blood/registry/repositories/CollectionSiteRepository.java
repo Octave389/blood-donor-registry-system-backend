@@ -24,4 +24,9 @@ public interface CollectionSiteRepository extends JpaRepository<CollectionSite, 
             + "WHERE NOT EXISTS (SELECT o FROM CollectionOfficer o WHERE o.collectionSite = s) "
             + "ORDER BY s.siteNumber ASC")
     List<CollectionSite> findFreeCollectionSites();
+
+    // dashboard: the same rule as C2, counted in the database instead of loading the sites
+    @Query("SELECT COUNT(s) FROM CollectionSite s "
+            + "WHERE NOT EXISTS (SELECT o FROM CollectionOfficer o WHERE o.collectionSite = s)")
+    long countFreeCollectionSites();
 }
