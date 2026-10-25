@@ -41,12 +41,12 @@ The tables are created by Hibernate on the first start (`spring.jpa.hibernate.dd
 
 ### 4. Database credentials
 
-The defaults are `jdbc:postgresql://localhost:5432/blood_db`, user `postgres`, password `postgres`.
-If your PostgreSQL uses something else, either set the environment variables `DB_URL`, `DB_USERNAME`,
-`DB_PASSWORD`, or put them in a `.env` file next to `pom.xml` (the file is git-ignored):
+The defaults are `jdbc:postgresql://localhost:5432/blood_db`, user `postgres`, password `Admin`.
+If your PostgreSQL uses something else, set the environment variables `DB_URL`, `DB_USERNAME` and
+`DB_PASSWORD` before starting the API, for example:
 
-```properties
-DB_PASSWORD=yourPassword
+```bash
+DB_PASSWORD=yourPassword ./mvnw spring-boot:run
 ```
 
 ### 5. Start the API
@@ -94,6 +94,28 @@ of times without changing the data. The `baseUrl` variable is `http://localhost:
 
 68 integration tests call every endpoint through MockMvc on an in-memory H2 database, so no PostgreSQL is
 needed for them.
+
+### 9. Run it in production
+
+Build the jar once, then start it with the `prod` profile, which turns off the SQL logging the
+development setup prints:
+
+```bash
+./mvnw clean package
+java -jar target/blood-donor-registry-system-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
+```
+
+| Setting | Environment variable | Default |
+|---|---|---|
+| Database URL | `DB_URL` | `jdbc:postgresql://localhost:5432/blood_db` |
+| Database user | `DB_USERNAME` | `postgres` |
+| Database password | `DB_PASSWORD` | `Admin` |
+| HTTP port | `SERVER_PORT` | `8081` |
+| Profile | `SPRING_PROFILES_ACTIVE` | none (development) |
+
+Health checks for a load balancer or container platform: `GET /actuator/health` (includes the database),
+`/actuator/health/liveness` and `/actuator/health/readiness`. No other actuator endpoint is exposed. On
+shutdown the API finishes the requests in progress before it stops.
 
 ---
 
