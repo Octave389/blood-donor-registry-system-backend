@@ -194,10 +194,6 @@ public class DonationService {
     @Transactional
     public String cancelDay(UUID collectionOfficerId, LocalDate date) {
 
-        if (!collectionOfficerRepo.existsById(collectionOfficerId)) {
-            return CollectionOfficerService.NOT_FOUND;
-        }
-
         int cancelled = donationRepo.cancelDay(collectionOfficerId, date);
 
         return cancelled + " donations cancelled";

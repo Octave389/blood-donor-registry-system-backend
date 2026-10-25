@@ -40,13 +40,12 @@ public interface DonationRepository extends JpaRepository<Donation, UUID> {
             + "ORDER BY COUNT(d) DESC, d.status ASC")
     List<Object[]> countDonationsPerStatus();
 
-    // F2 (JPQL): a single bulk UPDATE. COLLECTED donations keep their status, and rows that are already
-    // DEFERRED are left out so the count only reports donations that really changed (a second call gives 0).
+    // F2 (JPQL): a single bulk UPDATE that sets every donation of the officer on that day to DEFERRED,
+    // except the COLLECTED ones; it returns how many rows it updated
     @Modifying(clearAutomatically = true)
     @Query("UPDATE Donation d SET d.status = kigali.blood.registry.models.DonationStatus.DEFERRED "
             + "WHERE d.collectionOfficer.id = :collectionOfficerId "
             + "AND d.donationDate = :date "
-            + "AND d.status NOT IN (kigali.blood.registry.models.DonationStatus.COLLECTED, "
-            + "kigali.blood.registry.models.DonationStatus.DEFERRED)")
+            + "AND d.status <> kigali.blood.registry.models.DonationStatus.COLLECTED")
     int cancelDay(@Param("collectionOfficerId") UUID collectionOfficerId, @Param("date") LocalDate date);
 }

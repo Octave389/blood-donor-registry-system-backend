@@ -87,18 +87,11 @@ public class DonationController {
         return ResponseEntity.ok(donationService.getDonationCountsByStatus());
     }
 
-    // F2
+    // F2: the answer is always the count, e.g. "3 donations cancelled"
     @PatchMapping("/cancel-day")
     public ResponseEntity<?> cancelDay(@RequestParam UUID collectionOfficerId,
                                        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-
-        String message = donationService.cancelDay(collectionOfficerId, date);
-
-        if (message.equals(CollectionOfficerService.NOT_FOUND)) {
-            return ApiResponses.message(message, HttpStatus.NOT_FOUND);
-        } else {
-            return ApiResponses.message(message, HttpStatus.OK);
-        }
+        return ApiResponses.message(donationService.cancelDay(collectionOfficerId, date), HttpStatus.OK);
     }
 
     @GetMapping("/{donationId}")

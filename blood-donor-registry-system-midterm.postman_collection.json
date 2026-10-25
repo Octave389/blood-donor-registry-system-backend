@@ -1,14 +1,14 @@
 {
 	"info": {
-		"_postman_id": "117a90ea-d843-4509-9284-64502ad13bde",
+		"_postman_id": "4f6d2b8e-9c31-4a57-b0e2-7d18c5a94f3b",
 		"name": "Blood Donor Registry System - Midterm",
-		"description": "Blood Donor Registry System API (blood-donor-registry-system) - Byiringiro Octave, student ID 27493.\n\nOne request per requirement, named by its ID (A1, A2, B1 ... F2, Bonus); error cases carry the expected status in brackets.\n\nHow to run: start the API (README), make sure the database holds the Step 0 data, then run the whole collection\nin order (Collection Runner, or `npx newman run <this file>`). \"0 - Setup\" finds the Step 0 records by their\nbusiness keys, the parts work on records created for the run, and \"Cleanup\" deletes them again, so the\ncollection can be run any number of times. baseUrl defaults to http://localhost:8081.",
+		"description": "Blood Donor Registry System API (blood-donor-registry-system) - Byiringiro Octave, student ID 27493.\n\nOne request per requirement, named by its ID (A1, A2, B1 ... F2, Bonus); error cases carry the expected status in brackets.\n\nHow to run: start the API (README), make sure the database holds the Step 0 data, then run the whole collection\nin order (Collection Runner, or `npx newman run <this file>`). \"0 - Setup\" reads the existing data and keeps the\nrecords the checks need, the parts work on records created for the run, and \"Cleanup\" deletes them again, so the\ncollection can be run any number of times. baseUrl defaults to http://localhost:8081.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
 		{
 			"name": "0 - Setup (run first)",
-			"description": "Read-only requests that find the Step 0 records by their business keys and keep their ids in collection variables, so the collection works on any database holding the Step 0 data. Nothing is changed here.",
+			"description": "Read-only requests that look at the existing Step 0 data and keep, in collection variables, the records the checks need (an officer with donations, a donation type held by officers, a taken site, ...). No names are assumed, so the collection works on any database holding Step 0 data. Nothing is changed here.",
 			"item": [
 				{
 					"name": "Setup - Dashboard snapshot",
@@ -46,7 +46,7 @@
 					"response": []
 				},
 				{
-					"name": "Setup - Find the seed collection officers",
+					"name": "Setup - Read the collection officers",
 					"event": [
 						{
 							"listen": "test",
@@ -55,14 +55,22 @@
 								"exec": [
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
 									"const officers = pm.response.json();",
-									"const aline = officers.find(o => o.lastName === 'Mukamana');",
-									"const eric = officers.find(o => o.lastName === 'Niyonzima');",
-									"pm.test('Step 0 officers are loaded (see README)', () => {",
-									"  pm.expect(aline, 'officer Mukamana').to.exist;",
-									"  pm.expect(eric, 'officer Niyonzima').to.exist;",
+									"pm.test('Step 0 officers are loaded (see README)', () => pm.expect(officers.length).to.be.at.least(3));",
+									"const withSite = officers.filter(o => o.collectionSite);",
+									"const heldTypes = officers.flatMap(o => o.donationTypes || []);",
+									"pm.test('Officers have sites and donation types', () => {",
+									"  pm.expect(withSite).to.not.be.empty;",
+									"  pm.expect(heldTypes).to.not.be.empty;",
 									"});",
-									"pm.collectionVariables.set('seedOfficerId', aline.id);",
-									"pm.collectionVariables.set('seedOfficer2Id', eric.id);"
+									"// Plasma (the spec's own example) when an officer holds it, otherwise any type held by an officer",
+									"const held = heldTypes.find(t => t.name.toLowerCase() === 'plasma') || heldTypes[0];",
+									"const showcase = officers.find(o => o.collectionSite && o.donationTypes.length > 0) || officers[0];",
+									"pm.collectionVariables.set('heldTypeId', held.id);",
+									"pm.collectionVariables.set('heldTypeNames', JSON.stringify([...new Set(heldTypes.map(t => t.name))]));",
+									"pm.collectionVariables.set('takenSiteId', withSite[0].collectionSite.id);",
+									"pm.collectionVariables.set('takenSiteNumbers', JSON.stringify(withSite.map(o => o.collectionSite.siteNumber)));",
+									"pm.collectionVariables.set('showcaseOfficerId', showcase.id);",
+									"pm.collectionVariables.set('otherOfficerId', officers[0].id);"
 								]
 							}
 						}
@@ -85,7 +93,7 @@
 					"response": []
 				},
 				{
-					"name": "Setup - Find the seed donation types",
+					"name": "Setup - Read the donations",
 					"event": [
 						{
 							"listen": "test",
@@ -93,108 +101,21 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
-									"const plasma = pm.response.json().find(t => t.name === 'Plasma');",
-									"pm.test('Donation type Plasma exists', () => pm.expect(plasma).to.exist);",
-									"pm.collectionVariables.set('plasmaId', plasma.id);"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/donation-types/all",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"donation-types",
-								"all"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Setup - Find the seed donor DN-00917",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
-									"const donor = pm.response.json().find(d => d.donorNumber === 'DN-00917');",
-									"pm.test('Donor DN-00917 exists', () => pm.expect(donor).to.exist);",
-									"pm.collectionVariables.set('seedDonorId', donor.id);"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/donors/all",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"donors",
-								"all"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Setup - Find seed collection site 1",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
-									"const site = pm.response.json().find(s => s.siteNumber === 1);",
-									"pm.test('Collection site 1 exists', () => pm.expect(site).to.exist);",
-									"pm.collectionVariables.set('seedSite1Id', site.id);"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/collection-sites/all",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"collection-sites",
-								"all"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Setup - Find a seed PLEDGED donation",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
-									"const pledged = pm.response.json().find(d => d.status === 'PLEDGED' && d.donor.donorNumber.startsWith('DN-'));",
-									"pm.test('A PLEDGED donation exists', () => pm.expect(pledged).to.exist);",
-									"pm.collectionVariables.set('seedPledgedDonationId', pledged.id);"
+									"const donations = pm.response.json();",
+									"pm.test('Step 0 donations are loaded (see README)', () => pm.expect(donations.length).to.be.at.least(10));",
+									"// the officer with the most donations is used by C4 and by the delete protection checks",
+									"const perOfficer = {};",
+									"donations.forEach(d => { perOfficer[d.collectionOfficer.id] = (perOfficer[d.collectionOfficer.id] || 0) + 1; });",
+									"const busyOfficerId = Object.keys(perOfficer).sort((a, b) => perOfficer[b] - perOfficer[a])[0];",
+									"const busyOfficerDonorIds = [...new Set(donations",
+									"  .filter(d => d.collectionOfficer.id === busyOfficerId)",
+									"  .map(d => d.donor.id))];",
+									"const notCollected = donations.find(d => d.status !== 'COLLECTED');",
+									"pm.collectionVariables.set('busyOfficerId', busyOfficerId);",
+									"pm.collectionVariables.set('busyOfficerDonorIds', JSON.stringify(busyOfficerDonorIds));",
+									"pm.collectionVariables.set('busyDonorId', donations[0].donor.id);",
+									"pm.collectionVariables.set('existingDonorNumber', donations[0].donor.donorNumber);",
+									"pm.collectionVariables.set('notCollectedDonationId', notCollected.id);"
 								]
 							}
 						}
@@ -210,6 +131,41 @@
 							"path": [
 								"api",
 								"donations",
+								"all"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Setup - Read the blood units",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const units = pm.response.json();",
+									"// DN-00917 (the tracked donor of Step 0) when it has units, otherwise any donor that has some",
+									"const chosen = units.find(u => u.donation.donor.donorNumber === 'DN-00917') || units[0];",
+									"pm.collectionVariables.set('unitDonorNumber', chosen ? chosen.donation.donor.donorNumber : 'DN-00917');",
+									"pm.collectionVariables.set('unitsExpected', chosen ? 'yes' : 'no');"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/blood-units/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"blood-units",
 								"all"
 							]
 						}
@@ -247,14 +203,14 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/collection-officers/{{seedOfficerId}}",
+							"raw": "{{baseUrl}}/api/collection-officers/{{showcaseOfficerId}}",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"api",
 								"collection-officers",
-								"{{seedOfficerId}}"
+								"{{showcaseOfficerId}}"
 							]
 						},
 						"description": "DonationType.officers is @JsonIgnore, so an officer shows its types and the types do not list officers again."
@@ -465,7 +421,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/donation-types/delete/{{plasmaId}}",
+							"raw": "{{baseUrl}}/api/donation-types/delete/{{heldTypeId}}",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -473,7 +429,7 @@
 								"api",
 								"donation-types",
 								"delete",
-								"{{plasmaId}}"
+								"{{heldTypeId}}"
 							]
 						}
 					},
@@ -685,7 +641,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/collection-sites/delete/{{seedSite1Id}}",
+							"raw": "{{baseUrl}}/api/collection-sites/delete/{{takenSiteId}}",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -693,7 +649,7 @@
 								"api",
 								"collection-sites",
 								"delete",
-								"{{seedSite1Id}}"
+								"{{takenSiteId}}"
 							]
 						}
 					},
@@ -908,7 +864,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/collection-officers/delete/{{seedOfficerId}}",
+							"raw": "{{baseUrl}}/api/collection-officers/delete/{{busyOfficerId}}",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -916,7 +872,7 @@
 								"api",
 								"collection-officers",
 								"delete",
-								"{{seedOfficerId}}"
+								"{{busyOfficerId}}"
 							]
 						}
 					},
@@ -1143,7 +1099,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"firstName\": \"Copy\",\n  \"lastName\": \"Donor\",\n  \"donorNumber\": \"DN-00917\",\n  \"bloodGroup\": \"O+\"\n}",
+							"raw": "{\n  \"firstName\": \"Copy\",\n  \"lastName\": \"Donor\",\n  \"donorNumber\": \"{{existingDonorNumber}}\",\n  \"bloodGroup\": \"O+\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1171,7 +1127,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/donors/delete/{{seedDonorId}}",
+							"raw": "{{baseUrl}}/api/donors/delete/{{busyDonorId}}",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -1179,7 +1135,7 @@
 								"api",
 								"donors",
 								"delete",
-								"{{seedDonorId}}"
+								"{{busyDonorId}}"
 							]
 						}
 					},
@@ -1392,10 +1348,7 @@
 								"exec": [
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
 									"const donors = pm.response.json();",
-									"pm.test('At least two O+ donors, DN-00917 among them', () => {",
-									"  pm.expect(donors.length).to.be.at.least(2);",
-									"  pm.expect(donors.map(d => d.donorNumber)).to.include('DN-00917');",
-									"});",
+									"pm.test('At least two O+ donors (Step 0)', () => pm.expect(donors.length).to.be.at.least(2));",
 									"pm.test('Every donor is O+', () => donors.forEach(d => pm.expect(d.bloodGroup.toUpperCase()).to.eql('O+')));",
 									"pm.test('Sorted by last name', () => {",
 									"  const names = donors.map(d => d.lastName);",
@@ -1616,8 +1569,7 @@
 								"exec": [
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
 									"const officers = pm.response.json();",
-									"pm.test('Officer Mukamana holds Plasma', () => pm.expect(officers.map(o => o.lastName)).to.include('Mukamana'));",
-									"pm.test('Every officer holds Plasma', () => officers.forEach(o =>",
+									"pm.test('Every officer returned holds Plasma', () => officers.forEach(o =>",
 									"  pm.expect(o.donationTypes.map(t => t.name.toLowerCase())).to.include('plasma')));",
 									"pm.test('Each officer appears once', () => {",
 									"  const ids = officers.map(o => o.id);",
@@ -1661,10 +1613,9 @@
 								"exec": [
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
 									"const numbers = pm.response.json().map(s => s.siteNumber);",
-									"pm.test('Site 4 is free, sites 1-3 are not', () => {",
-									"  pm.expect(numbers).to.include(4);",
-									"  [1, 2, 3].forEach(n => pm.expect(numbers).to.not.include(n));",
-									"});",
+									"const taken = JSON.parse(pm.collectionVariables.get('takenSiteNumbers'));",
+									"pm.test('Site 4 is free (Step 0)', () => pm.expect(numbers).to.include(4));",
+									"pm.test('No site an officer works at is listed', () => taken.forEach(n => pm.expect(numbers).to.not.include(n)));",
 									"pm.test('Ordered by site number', () => pm.expect(numbers).to.eql([...numbers].sort((a, b) => a - b)));"
 								]
 							}
@@ -1698,11 +1649,9 @@
 								"exec": [
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
 									"const names = pm.response.json().map(t => t.name);",
-									"pm.test('Double Red Cells is unused', () => pm.expect(names).to.include('Double Red Cells'));",
-									"pm.test('Types held by officers are not listed', () => {",
-									"  pm.expect(names).to.not.include('Plasma');",
-									"  pm.expect(names).to.not.include('Whole Blood');",
-									"});"
+									"const held = JSON.parse(pm.collectionVariables.get('heldTypeNames'));",
+									"pm.test('Double Red Cells is unused (Step 0)', () => pm.expect(names).to.include('Double Red Cells'));",
+									"pm.test('No type held by an officer is listed', () => held.forEach(name => pm.expect(names).to.not.include(name)));"
 								]
 							}
 						}
@@ -1735,7 +1684,9 @@
 								"exec": [
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
 									"const donors = pm.response.json();",
-									"pm.test('DN-00917 is one of the donors', () => pm.expect(donors.map(d => d.donorNumber)).to.include('DN-00917'));",
+									"const expected = JSON.parse(pm.collectionVariables.get('busyOfficerDonorIds'));",
+									"pm.test('Exactly the donors of that officer\\'s donations', () =>",
+									"  pm.expect(donors.map(d => d.id).sort()).to.eql([...expected].sort()));",
 									"pm.test('Each donor appears once', () => {",
 									"  const ids = donors.map(d => d.id);",
 									"  pm.expect(new Set(ids).size).to.eql(ids.length);",
@@ -1752,7 +1703,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/donors/of-collection-officer/{{seedOfficerId}}",
+							"raw": "{{baseUrl}}/api/donors/of-collection-officer/{{busyOfficerId}}",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -1760,10 +1711,10 @@
 								"api",
 								"donors",
 								"of-collection-officer",
-								"{{seedOfficerId}}"
+								"{{busyOfficerId}}"
 							]
 						},
-						"description": "SELECT DISTINCT d.donor FROM Donation d WHERE d.collectionOfficer.id = :id (path navigation)."
+						"description": "SELECT DISTINCT d.donor FROM Donation d WHERE d.collectionOfficer.id = :id (path navigation). Setup picked the officer with the most donations."
 					},
 					"response": []
 				},
@@ -2270,7 +2221,7 @@
 						"method": "PUT",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/collection-officers/{{tmpOfficerId}}/donation-types/{{plasmaId}}",
+							"raw": "{{baseUrl}}/api/collection-officers/{{tmpOfficerId}}/donation-types/{{heldTypeId}}",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -2279,7 +2230,7 @@
 								"collection-officers",
 								"{{tmpOfficerId}}",
 								"donation-types",
-								"{{plasmaId}}"
+								"{{heldTypeId}}"
 							]
 						}
 					},
@@ -2297,7 +2248,7 @@
 									"const ids = pm.response.json().donationTypes.map(t => t.id);",
 									"pm.test('Both types are there', () => {",
 									"  pm.expect(ids).to.include(pm.collectionVariables.get('tmpTypeId'));",
-									"  pm.expect(ids).to.include(pm.collectionVariables.get('plasmaId'));",
+									"  pm.expect(ids).to.include(pm.collectionVariables.get('heldTypeId'));",
 									"  pm.expect(ids.length).to.eql(2);",
 									"});"
 								]
@@ -2339,7 +2290,7 @@
 						"method": "PUT",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/collection-officers/{{tmpOfficerId}}/donation-types/{{plasmaId}}",
+							"raw": "{{baseUrl}}/api/collection-officers/{{tmpOfficerId}}/donation-types/{{heldTypeId}}",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -2348,7 +2299,7 @@
 								"collection-officers",
 								"{{tmpOfficerId}}",
 								"donation-types",
-								"{{plasmaId}}"
+								"{{heldTypeId}}"
 							]
 						}
 					},
@@ -2478,14 +2429,14 @@
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/collection-officers/{{seedOfficer2Id}}/collection-site?siteNumber=4",
+							"raw": "{{baseUrl}}/api/collection-officers/{{otherOfficerId}}/collection-site?siteNumber=4",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"api",
 								"collection-officers",
-								"{{seedOfficer2Id}}",
+								"{{otherOfficerId}}",
 								"collection-site"
 							],
 							"query": [
@@ -2604,7 +2555,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/api/blood-units/save?donationId={{seedPledgedDonationId}}",
+							"raw": "{{baseUrl}}/api/blood-units/save?donationId={{notCollectedDonationId}}",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -2616,7 +2567,7 @@
 							"query": [
 								{
 									"key": "donationId",
-									"value": "{{seedPledgedDonationId}}"
+									"value": "{{notCollectedDonationId}}"
 								}
 							]
 						},
@@ -2735,7 +2686,7 @@
 					"response": []
 				},
 				{
-					"name": "E2 - Blood units of donor DN-00917",
+					"name": "E2 - Blood units of a donor (DN-00917 in the Step 0 data)",
 					"event": [
 						{
 							"listen": "test",
@@ -2744,9 +2695,12 @@
 								"exec": [
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
 									"const units = pm.response.json();",
-									"pm.test('DN-00917 has blood units', () => pm.expect(units).to.not.be.empty);",
-									"pm.test('Every unit comes from a donation of DN-00917', () =>",
-									"  units.forEach(u => pm.expect(u.donation.donor.donorNumber).to.eql('DN-00917')));",
+									"const donorNumber = pm.collectionVariables.get('unitDonorNumber');",
+									"if (pm.collectionVariables.get('unitsExpected') === 'yes') {",
+									"  pm.test('The donor has blood units', () => pm.expect(units).to.not.be.empty);",
+									"}",
+									"pm.test('Every unit comes from a donation of that donor', () =>",
+									"  units.forEach(u => pm.expect(u.donation.donor.donorNumber).to.eql(donorNumber)));",
 									"pm.test('Newest labelled date first', () => {",
 									"  const dates = units.map(u => u.labelledDate);",
 									"  pm.expect(dates).to.eql([...dates].sort().reverse());",
@@ -2759,7 +2713,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/blood-units/donor/DN-00917",
+							"raw": "{{baseUrl}}/api/blood-units/donor/{{unitDonorNumber}}",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -2767,10 +2721,10 @@
 								"api",
 								"blood-units",
 								"donor",
-								"DN-00917"
+								"{{unitDonorNumber}}"
 							]
 						},
-						"description": "JPQL path navigation b.donation.donor.donorNumber, newest labelledDate first."
+						"description": "JPQL path navigation b.donation.donor.donorNumber, newest labelledDate first. Setup picks DN-00917, or another donor that has blood units."
 					},
 					"response": []
 				},
@@ -2993,12 +2947,43 @@
 								}
 							]
 						},
-						"description": "One @Modifying JPQL UPDATE: the PLEDGED donation of D1 becomes DEFERRED. On the Step 0 data the same request with Aline (Mukamana) and date=2026-10-20 cancels her PLEDGED donation of that day."
+						"description": "One @Modifying JPQL UPDATE sets the officer's donations of that day to DEFERRED, except COLLECTED ones; here the PLEDGED donation of D1. On the Step 0 data, Aline's id with date=2026-10-20 answers \"2 donations cancelled\" (her PLEDGED and her DEFERRED donation of that day)."
 					},
 					"response": []
 				},
 				{
-					"name": "F2 - Cancel the same day again (200)",
+					"name": "F2 - The cancelled donation is now DEFERRED",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Status is DEFERRED', () => pm.expect(pm.response.json().status).to.eql('DEFERRED'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/{{d1DonationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"{{d1DonationId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "F2 - A day whose only donation is COLLECTED (200)",
 					"event": [
 						{
 							"listen": "test",
@@ -3015,7 +3000,7 @@
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/donations/cancel-day?collectionOfficerId={{tmpOfficerId}}&date={{futureDate2}}",
+							"raw": "{{baseUrl}}/api/donations/cancel-day?collectionOfficerId={{tmpOfficerId}}&date={{futureDate}}",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -3031,49 +3016,40 @@
 								},
 								{
 									"key": "date",
-									"value": "{{futureDate2}}"
+									"value": "{{futureDate}}"
 								}
 							]
-						}
+						},
+						"description": "The Part A donation on that day is COLLECTED, so nothing changes."
 					},
 					"response": []
 				},
 				{
-					"name": "F2 - Unknown collection officer (404)",
+					"name": "F2 - The COLLECTED donation kept its status",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
-									"pm.test('Message is \"The collection officer with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The collection officer with that id does not exist\"));"
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Status is still COLLECTED', () => pm.expect(pm.response.json().status).to.eql('COLLECTED'));"
 								]
 							}
 						}
 					],
 					"request": {
-						"method": "PATCH",
+						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/donations/cancel-day?collectionOfficerId={{unknownId}}&date=2026-10-20",
+							"raw": "{{baseUrl}}/api/donations/{{tmpDonationId}}",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"api",
 								"donations",
-								"cancel-day"
-							],
-							"query": [
-								{
-									"key": "collectionOfficerId",
-									"value": "{{unknownId}}"
-								},
-								{
-									"key": "date",
-									"value": "2026-10-20"
-								}
+								"{{tmpDonationId}}"
 							]
 						}
 					},
@@ -3625,27 +3601,55 @@
 			"value": ""
 		},
 		{
-			"key": "seedOfficerId",
+			"key": "heldTypeId",
 			"value": ""
 		},
 		{
-			"key": "seedOfficer2Id",
+			"key": "heldTypeNames",
 			"value": ""
 		},
 		{
-			"key": "plasmaId",
+			"key": "takenSiteId",
 			"value": ""
 		},
 		{
-			"key": "seedDonorId",
+			"key": "takenSiteNumbers",
 			"value": ""
 		},
 		{
-			"key": "seedSite1Id",
+			"key": "showcaseOfficerId",
 			"value": ""
 		},
 		{
-			"key": "seedPledgedDonationId",
+			"key": "otherOfficerId",
+			"value": ""
+		},
+		{
+			"key": "busyOfficerId",
+			"value": ""
+		},
+		{
+			"key": "busyOfficerDonorIds",
+			"value": ""
+		},
+		{
+			"key": "busyDonorId",
+			"value": ""
+		},
+		{
+			"key": "existingDonorNumber",
+			"value": ""
+		},
+		{
+			"key": "notCollectedDonationId",
+			"value": ""
+		},
+		{
+			"key": "unitDonorNumber",
+			"value": ""
+		},
+		{
+			"key": "unitsExpected",
 			"value": ""
 		},
 		{

@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -51,14 +50,7 @@ public class BloodUnitController {
     // E2
     @GetMapping("/donor/{donorNumber}")
     public ResponseEntity<?> getBloodUnitsOfDonor(@PathVariable String donorNumber) {
-
-        Optional<List<BloodUnit>> bloodUnits = bloodUnitService.getBloodUnitsOfDonor(donorNumber);
-
-        if (bloodUnits.isPresent()) {
-            return ResponseEntity.ok(bloodUnits.get());
-        } else {
-            return ApiResponses.message(BloodUnitService.DONOR_NUMBER_NOT_FOUND, HttpStatus.NOT_FOUND);
-        }
+        return ResponseEntity.ok(bloodUnitService.getBloodUnitsOfDonor(donorNumber));
     }
 
     @GetMapping("/{bloodUnitId}")

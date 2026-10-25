@@ -82,9 +82,9 @@ npx newman run blood-donor-registry-system-midterm.postman_collection.json
 
 There is one request per requirement, named by its ID (A1, A2, B1 … F2, Bonus). Error cases carry the
 expected status in brackets, and every request checks its status code and message. The **0 - Setup** folder
-finds the Step 0 records by their business keys, the parts work on records created for the run, and
-**Cleanup** deletes them again, so the collection can be run any number of times without changing the data.
-The `baseUrl` variable is `http://localhost:8081`.
+reads the existing Step 0 data and keeps the records the checks need (no names are assumed), the parts work
+on records created for the run, and **Cleanup** deletes them again, so the collection can be run any number
+of times without changing the data. The `baseUrl` variable is `http://localhost:8081`.
 
 ### 8. Run the automated tests
 

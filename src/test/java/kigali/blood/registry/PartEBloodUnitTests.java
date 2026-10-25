@@ -114,7 +114,7 @@ class PartEBloodUnitTests extends ApiTestSupport {
     }
 
     @Test
-    void e2_donorWithoutUnits_givesEmptyList_unknownDonorGives404() throws Exception {
+    void e2_donorWithoutUnits_andUnknownDonor_giveAnEmptyList() throws Exception {
 
         donor("Claudine", "Uwera", "DN-00920", "B-");
 
@@ -123,8 +123,8 @@ class PartEBloodUnitTests extends ApiTestSupport {
                 .andExpect(jsonPath("$.length()").value(0));
 
         mockMvc.perform(get("/api/blood-units/donor/DN-99999"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("The donor with that donor number does not exist"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test

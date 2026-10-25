@@ -59,11 +59,12 @@ class PartFReportTests extends ApiTestSupport {
         Donation otherOfficer = donation(DAY, donor, eric, PLEDGED);
         Donation otherDay = donation(DAY.plusDays(1), donor, aline, PLEDGED);
 
+        // every donation of Aline on that day except the COLLECTED one: PLEDGED, SCREENED and DEFERRED
         mockMvc.perform(patch("/api/donations/cancel-day")
                         .param("collectionOfficerId", aline.getId().toString())
                         .param("date", "2026-10-20"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value("2 donations cancelled"));
+                .andExpect(jsonPath("$.message").value("3 donations cancelled"));
 
         assertThat(statusOf(pledged)).isEqualTo(DEFERRED);
         assertThat(statusOf(screened)).isEqualTo(DEFERRED);
@@ -71,23 +72,16 @@ class PartFReportTests extends ApiTestSupport {
         assertThat(statusOf(alreadyDeferred)).isEqualTo(DEFERRED);
         assertThat(statusOf(otherOfficer)).isEqualTo(PLEDGED);
         assertThat(statusOf(otherDay)).isEqualTo(PLEDGED);
-
-        // nothing is left to cancel the second time
-        mockMvc.perform(patch("/api/donations/cancel-day")
-                        .param("collectionOfficerId", aline.getId().toString())
-                        .param("date", "2026-10-20"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value("0 donations cancelled"));
     }
 
     @Test
-    void f2_unknownOfficer_returns404_andBadDate_returns400() throws Exception {
+    void f2_dayWithoutDonations_cancelsNothing_andBadDate_returns400() throws Exception {
 
         mockMvc.perform(patch("/api/donations/cancel-day")
                         .param("collectionOfficerId", UNKNOWN_ID.toString())
                         .param("date", "2026-10-20"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("The collection officer with that id does not exist"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("0 donations cancelled"));
 
         CollectionOfficer aline = collectionOfficer("Aline", "Mukamana", null);
 
