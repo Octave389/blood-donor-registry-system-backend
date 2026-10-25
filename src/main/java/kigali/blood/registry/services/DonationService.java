@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static kigali.blood.registry.models.DonationStatus.DEFERRED;
+import static kigali.blood.registry.models.DonationStatus.PLEDGED;
 import static kigali.blood.registry.utils.Validations.firstViolation;
 import static kigali.blood.registry.utils.Validations.normalize;
 
@@ -28,6 +30,9 @@ public class DonationService {
     public static final String UPDATED = "Donation updated successfully";
     public static final String DELETED = "Donation deleted successfully";
     public static final String NOT_FOUND = "The donation with that id does not exist";
+    public static final String PAST_DATE = "Donation date cannot be in the past";
+    public static final String OFFICER_BUSY = "Collection officer already has a donation on that date";
+    public static final String STATUS_UPDATED = "Donation status updated successfully";
 
     private final DonationRepository donationRepo;
 
@@ -48,6 +53,11 @@ public class DonationService {
             return error;
         }
 
+        // D1: today is still allowed, only earlier days are refused
+        if (donation.getDonationDate().isBefore(LocalDate.now())) {
+            return PAST_DATE;
+        }
+
         error = resolveDonor(donation);
 
         if (error != null) {
@@ -60,11 +70,14 @@ public class DonationService {
             return error;
         }
 
-        if (donation.getStatus() == null) {
-            donation.setStatus(DonationStatus.PLEDGED);
+        // D1: a DEFERRED donation no longer holds the officer's day
+        if (isOfficerBusy(donation)) {
+            return OFFICER_BUSY;
         }
 
+        // D1: whatever the body says, a new donation starts as PLEDGED
         donation.setId(null);
+        donation.setStatus(PLEDGED);
         donationRepo.save(donation);
 
         return SAVED;
@@ -87,6 +100,13 @@ public class DonationService {
             return error;
         }
 
+        boolean dateChanges = !donation.getDonationDate().equals(existing.getDonationDate());
+
+        // a donation that keeps its date can still be edited after that day has passed
+        if (dateChanges && donation.getDonationDate().isBefore(LocalDate.now())) {
+            return PAST_DATE;
+        }
+
         error = resolveDonor(donation);
 
         if (error != null) {
@@ -99,18 +119,41 @@ public class DonationService {
             return error;
         }
 
+        boolean officerChanges = !donation.getCollectionOfficer().getId().equals(existing.getCollectionOfficer().getId());
+
+        // moving a live donation to another day or officer must respect the same D1 rule
+        if (existing.getStatus() != DEFERRED && (dateChanges || officerChanges) && isOfficerBusy(donation)) {
+            return OFFICER_BUSY;
+        }
+
+        // D2: PUT leaves the status alone; it only changes through PATCH /{id}/status
         existing.setDonationDate(donation.getDonationDate());
         existing.setLocation(donation.getLocation());
         existing.setDonor(donation.getDonor());
         existing.setCollectionOfficer(donation.getCollectionOfficer());
-
-        if (donation.getStatus() != null) {
-            existing.setStatus(donation.getStatus());
-        }
-
         donationRepo.save(existing);
 
         return UPDATED;
+    }
+
+    // D2
+    @Transactional
+    public String changeStatus(UUID id, DonationStatus status) {
+
+        Donation donation = donationRepo.findById(id).orElse(null);
+
+        if (donation == null) {
+            return NOT_FOUND;
+        }
+
+        if (!donation.getStatus().canMoveTo(status)) {
+            return "Cannot change status from " + donation.getStatus() + " to " + status;
+        }
+
+        donation.setStatus(status);
+        donationRepo.save(donation);
+
+        return STATUS_UPDATED;
     }
 
     public List<Donation> getAllDonations() {
@@ -143,6 +186,11 @@ public class DonationService {
         donationRepo.delete(existing);
 
         return DELETED;
+    }
+
+    private boolean isOfficerBusy(Donation donation) {
+        return donationRepo.existsByCollectionOfficerIdAndDonationDateAndStatusNot(
+                donation.getCollectionOfficer().getId(), donation.getDonationDate(), DEFERRED);
     }
 
     // swaps the {"id": ...} stub from the body for the stored donor

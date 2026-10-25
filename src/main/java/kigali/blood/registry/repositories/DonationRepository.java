@@ -18,6 +18,10 @@ public interface DonationRepository extends JpaRepository<Donation, UUID> {
     // B3 (DERIVED): Between includes both end dates
     List<Donation> findByDonationDateBetweenOrderByDonationDateAsc(LocalDate start, LocalDate end);
 
+    // D1: does the officer already hold that day with a donation that is not DEFERRED?
+    boolean existsByCollectionOfficerIdAndDonationDateAndStatusNot(UUID collectionOfficerId, LocalDate donationDate,
+                                                                   DonationStatus status);
+
     boolean existsByDonorId(UUID donorId);
 
     boolean existsByCollectionOfficerId(UUID collectionOfficerId);

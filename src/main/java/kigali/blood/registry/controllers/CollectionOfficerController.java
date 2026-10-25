@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -83,6 +84,36 @@ public class CollectionOfficerController {
             return ApiResponses.message(message, HttpStatus.CONFLICT);
         } else {
             return ApiResponses.message(message, HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    // D3
+    @PutMapping("/{collectionOfficerId}/donation-types/{donationTypeId}")
+    public ResponseEntity<?> addDonationType(@PathVariable UUID collectionOfficerId, @PathVariable UUID donationTypeId) {
+
+        String message = collectionOfficerService.addDonationType(collectionOfficerId, donationTypeId);
+
+        if (message.equals(CollectionOfficerService.TYPE_ADDED)) {
+            return ApiResponses.message(message, HttpStatus.OK);
+        } else if (message.equals(CollectionOfficerService.ALREADY_HAS_TYPE)) {
+            return ApiResponses.message(message, HttpStatus.CONFLICT);
+        } else {
+            return ApiResponses.message(message, HttpStatus.NOT_FOUND);
+        }
+    }
+
+    // D4
+    @PatchMapping("/{collectionOfficerId}/collection-site")
+    public ResponseEntity<?> changeCollectionSite(@PathVariable UUID collectionOfficerId, @RequestParam int siteNumber) {
+
+        String message = collectionOfficerService.changeCollectionSite(collectionOfficerId, siteNumber);
+
+        if (message.equals(CollectionOfficerService.SITE_CHANGED)) {
+            return ApiResponses.message(message, HttpStatus.OK);
+        } else if (message.equals(CollectionOfficerService.SITE_TAKEN)) {
+            return ApiResponses.message(message, HttpStatus.CONFLICT);
+        } else {
+            return ApiResponses.message(message, HttpStatus.NOT_FOUND);
         }
     }
 

@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -39,6 +40,8 @@ public class DonationController {
             return ApiResponses.message(message, HttpStatus.CREATED);
         } else if (message.equals(DonorService.NOT_FOUND) || message.equals(CollectionOfficerService.NOT_FOUND)) {
             return ApiResponses.message(message, HttpStatus.NOT_FOUND);
+        } else if (message.equals(DonationService.OFFICER_BUSY)) {
+            return ApiResponses.message(message, HttpStatus.CONFLICT);
         } else {
             return ApiResponses.message(message, HttpStatus.BAD_REQUEST);
         }
@@ -91,6 +94,23 @@ public class DonationController {
         } else if (message.equals(DonationService.NOT_FOUND)
                 || message.equals(DonorService.NOT_FOUND)
                 || message.equals(CollectionOfficerService.NOT_FOUND)) {
+            return ApiResponses.message(message, HttpStatus.NOT_FOUND);
+        } else if (message.equals(DonationService.OFFICER_BUSY)) {
+            return ApiResponses.message(message, HttpStatus.CONFLICT);
+        } else {
+            return ApiResponses.message(message, HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    // D2
+    @PatchMapping("/{donationId}/status")
+    public ResponseEntity<?> changeStatus(@PathVariable UUID donationId, @RequestParam DonationStatus status) {
+
+        String message = donationService.changeStatus(donationId, status);
+
+        if (message.equals(DonationService.STATUS_UPDATED)) {
+            return ApiResponses.message(message, HttpStatus.OK);
+        } else if (message.equals(DonationService.NOT_FOUND)) {
             return ApiResponses.message(message, HttpStatus.NOT_FOUND);
         } else {
             return ApiResponses.message(message, HttpStatus.BAD_REQUEST);

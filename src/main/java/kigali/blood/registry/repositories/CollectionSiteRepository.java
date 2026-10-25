@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -14,6 +15,9 @@ public interface CollectionSiteRepository extends JpaRepository<CollectionSite, 
     boolean existsBySiteNumber(int siteNumber);
 
     boolean existsBySiteNumberAndIdNot(int siteNumber, UUID id);
+
+    // D4
+    Optional<CollectionSite> findBySiteNumber(int siteNumber);
 
     // C2 (JPQL): a site is free when no officer points at it; CollectionSite has no officer list to test
     @Query("SELECT s FROM CollectionSite s "
