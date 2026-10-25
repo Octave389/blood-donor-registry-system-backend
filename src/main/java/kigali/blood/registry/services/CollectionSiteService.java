@@ -89,6 +89,11 @@ public class CollectionSiteService {
         return collectionSiteRepo.findById(id);
     }
 
+    // C2
+    public List<CollectionSite> getFreeCollectionSites() {
+        return collectionSiteRepo.findFreeCollectionSites();
+    }
+
     @Transactional
     public String deleteCollectionSite(UUID id) {
 

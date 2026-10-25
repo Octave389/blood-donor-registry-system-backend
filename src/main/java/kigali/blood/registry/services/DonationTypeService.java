@@ -85,6 +85,11 @@ public class DonationTypeService {
         return donationTypeRepo.findById(id);
     }
 
+    // C3
+    public List<DonationType> getUnusedDonationTypes() {
+        return donationTypeRepo.findUnusedDonationTypes();
+    }
+
     @Transactional
     public String deleteDonationType(UUID id) {
 

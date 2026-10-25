@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Optional;
@@ -46,6 +47,12 @@ public class CollectionOfficerController {
     @GetMapping("/all")
     public ResponseEntity<?> getAllCollectionOfficers() {
         return ResponseEntity.ok(collectionOfficerService.getAllCollectionOfficers());
+    }
+
+    // C1
+    @GetMapping("/by-donation-type")
+    public ResponseEntity<?> getCollectionOfficersByDonationType(@RequestParam String name) {
+        return ResponseEntity.ok(collectionOfficerService.getCollectionOfficersByDonationType(name));
     }
 
     @GetMapping("/{collectionOfficerId}")

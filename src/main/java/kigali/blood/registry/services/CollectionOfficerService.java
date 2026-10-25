@@ -127,6 +127,11 @@ public class CollectionOfficerService {
         return collectionOfficerRepo.findById(id);
     }
 
+    // C1
+    public List<CollectionOfficer> getCollectionOfficersByDonationType(String name) {
+        return collectionOfficerRepo.findOfficersByDonationType(name.trim());
+    }
+
     @Transactional
     public String deleteCollectionOfficer(UUID id) {
 

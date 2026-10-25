@@ -2,6 +2,7 @@ package kigali.blood.registry.services;
 
 import jakarta.validation.Validator;
 import kigali.blood.registry.models.Donor;
+import kigali.blood.registry.repositories.CollectionOfficerRepository;
 import kigali.blood.registry.repositories.DonationRepository;
 import kigali.blood.registry.repositories.DonorRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,8 @@ public class DonorService {
     private final DonorRepository donorRepo;
 
     private final DonationRepository donationRepo;
+
+    private final CollectionOfficerRepository collectionOfficerRepo;
 
     private final Validator validator;
 
@@ -96,6 +99,16 @@ public class DonorService {
     // B1
     public List<Donor> getDonorsByBloodGroup(String bloodGroup) {
         return donorRepo.findByBloodGroupIgnoreCaseOrderByLastNameAsc(bloodGroup.trim());
+    }
+
+    // C4: empty means the officer does not exist; an empty list means the officer has no donations yet
+    public Optional<List<Donor>> getDonorsOfCollectionOfficer(UUID collectionOfficerId) {
+
+        if (!collectionOfficerRepo.existsById(collectionOfficerId)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(donorRepo.findDonorsOfCollectionOfficer(collectionOfficerId));
     }
 
     @Transactional

@@ -44,6 +44,12 @@ public class DonationTypeController {
         return ResponseEntity.ok(donationTypeService.getAllDonationTypes());
     }
 
+    // C3
+    @GetMapping("/unused")
+    public ResponseEntity<?> getUnusedDonationTypes() {
+        return ResponseEntity.ok(donationTypeService.getUnusedDonationTypes());
+    }
+
     @GetMapping("/{donationTypeId}")
     public ResponseEntity<?> getDonationTypeById(@PathVariable UUID donationTypeId) {
 

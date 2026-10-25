@@ -1,6 +1,7 @@
 package kigali.blood.registry.controllers;
 
 import kigali.blood.registry.models.Donor;
+import kigali.blood.registry.services.CollectionOfficerService;
 import kigali.blood.registry.services.DonorService;
 import kigali.blood.registry.utils.ApiResponses;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -50,6 +52,19 @@ public class DonorController {
     @GetMapping("/by-blood-group")
     public ResponseEntity<?> getDonorsByBloodGroup(@RequestParam String bloodGroup) {
         return ResponseEntity.ok(donorService.getDonorsByBloodGroup(bloodGroup.replace(' ', '+')));
+    }
+
+    // C4
+    @GetMapping("/of-collection-officer/{collectionOfficerId}")
+    public ResponseEntity<?> getDonorsOfCollectionOfficer(@PathVariable UUID collectionOfficerId) {
+
+        Optional<List<Donor>> donors = donorService.getDonorsOfCollectionOfficer(collectionOfficerId);
+
+        if (donors.isPresent()) {
+            return ResponseEntity.ok(donors.get());
+        } else {
+            return ApiResponses.message(CollectionOfficerService.NOT_FOUND, HttpStatus.NOT_FOUND);
+        }
     }
 
     @GetMapping("/{donorId}")

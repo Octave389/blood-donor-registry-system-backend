@@ -44,6 +44,12 @@ public class CollectionSiteController {
         return ResponseEntity.ok(collectionSiteService.getAllCollectionSites());
     }
 
+    // C2
+    @GetMapping("/free")
+    public ResponseEntity<?> getFreeCollectionSites() {
+        return ResponseEntity.ok(collectionSiteService.getFreeCollectionSites());
+    }
+
     @GetMapping("/{collectionSiteId}")
     public ResponseEntity<?> getCollectionSiteById(@PathVariable UUID collectionSiteId) {
 
