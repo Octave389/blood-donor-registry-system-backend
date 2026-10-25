@@ -31,17 +31,10 @@ public class DonationTypeService {
 
     @Transactional
     public String saveDonationType(DonationType donationType) {
-
-        donationType.setName(normalize(donationType.getName()));
-
-        String error = firstViolation(validator, donationType);
+        String error = normalizeAndValidate(donationType, null);
 
         if (error != null) {
             return error;
-        }
-
-        if (donationTypeRepo.existsByNameIgnoreCase(donationType.getName())) {
-            return NAME_TAKEN;
         }
 
         donationType.setId(null);
@@ -52,23 +45,16 @@ public class DonationTypeService {
 
     @Transactional
     public String updateDonationType(UUID id, DonationType donationType) {
-
         DonationType existing = donationTypeRepo.findById(id).orElse(null);
 
         if (existing == null) {
             return NOT_FOUND;
         }
 
-        donationType.setName(normalize(donationType.getName()));
-
-        String error = firstViolation(validator, donationType);
+        String error = normalizeAndValidate(donationType, id);
 
         if (error != null) {
             return error;
-        }
-
-        if (donationTypeRepo.existsByNameIgnoreCaseAndIdNot(donationType.getName(), id)) {
-            return NAME_TAKEN;
         }
 
         existing.setName(donationType.getName());
@@ -85,21 +71,18 @@ public class DonationTypeService {
         return donationTypeRepo.findById(id);
     }
 
-    // C3
     public List<DonationType> getUnusedDonationTypes() {
         return donationTypeRepo.findUnusedDonationTypes();
     }
 
     @Transactional
     public String deleteDonationType(UUID id) {
-
         DonationType existing = donationTypeRepo.findById(id).orElse(null);
 
         if (existing == null) {
             return NOT_FOUND;
         }
 
-        // the officers' join rows point at this type, so it may only go once nobody holds it
         if (!existing.getOfficers().isEmpty()) {
             return HELD_BY_OFFICERS;
         }
@@ -107,5 +90,21 @@ public class DonationTypeService {
         donationTypeRepo.delete(existing);
 
         return DELETED;
+    }
+
+    private String normalizeAndValidate(DonationType donationType, UUID currentId) {
+        donationType.setName(normalize(donationType.getName()));
+
+        String error = firstViolation(validator, donationType);
+
+        if (error != null) {
+            return error;
+        }
+
+        boolean nameTaken = currentId == null
+                ? donationTypeRepo.existsByNameIgnoreCase(donationType.getName())
+                : donationTypeRepo.existsByNameIgnoreCaseAndIdNot(donationType.getName(), currentId);
+
+        return nameTaken ? NAME_TAKEN : null;
     }
 }

@@ -28,7 +28,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping({"/api/donations", "/api/donation"})
+@RequestMapping("/api/donations")
 @RequiredArgsConstructor
 public class DonationController {
 
@@ -36,7 +36,6 @@ public class DonationController {
 
     @PostMapping("/save")
     public ResponseEntity<?> saveDonation(@RequestBody Donation donation) {
-
         String message = donationService.saveDonation(donation);
 
         if (message.equals(DonationService.SAVED)) {
@@ -55,16 +54,13 @@ public class DonationController {
         return ResponseEntity.ok(donationService.getAllDonations());
     }
 
-    // B2
     @GetMapping("/by-status")
     public ResponseEntity<?> getDonationsByStatus(@RequestParam DonationStatus status) {
         return ResponseEntity.ok(donationService.getDonationsByStatus(status));
     }
 
-    // B3: the dates arrive as ISO text and are parsed here; a bad date is answered by ApiExceptionHandler
     @GetMapping("/between")
     public ResponseEntity<?> getDonationsBetween(@RequestParam String start, @RequestParam String end) {
-
         LocalDate startDate = LocalDate.parse(start.trim());
         LocalDate endDate = LocalDate.parse(end.trim());
 
@@ -75,19 +71,16 @@ public class DonationController {
         }
     }
 
-    // Bonus: Spring Data reads page, size and sort=property,direction (e.g. sort=donationDate,desc)
     @GetMapping("/page")
     public ResponseEntity<?> getDonationsPage(@PageableDefault(size = 5, sort = "donationDate") Pageable pageable) {
         return ResponseEntity.ok(donationService.getDonationsPage(pageable));
     }
 
-    // F1
     @GetMapping("/stats/by-status")
     public ResponseEntity<?> getDonationCountsByStatus() {
         return ResponseEntity.ok(donationService.getDonationCountsByStatus());
     }
 
-    // F2: the answer is always the count, e.g. "3 donations cancelled"
     @PatchMapping("/cancel-day")
     public ResponseEntity<?> cancelDay(@RequestParam UUID collectionOfficerId,
                                        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
@@ -96,7 +89,6 @@ public class DonationController {
 
     @GetMapping("/{donationId}")
     public ResponseEntity<?> getDonationById(@PathVariable UUID donationId) {
-
         Optional<Donation> donation = donationService.getDonationById(donationId);
 
         if (donation.isPresent()) {
@@ -108,7 +100,6 @@ public class DonationController {
 
     @PutMapping("/update/{donationId}")
     public ResponseEntity<?> updateDonation(@PathVariable UUID donationId, @RequestBody Donation donation) {
-
         String message = donationService.updateDonation(donationId, donation);
 
         if (message.equals(DonationService.UPDATED)) {
@@ -124,10 +115,8 @@ public class DonationController {
         }
     }
 
-    // D2
     @PatchMapping("/{donationId}/status")
     public ResponseEntity<?> changeStatus(@PathVariable UUID donationId, @RequestParam DonationStatus status) {
-
         String message = donationService.changeStatus(donationId, status);
 
         if (message.equals(DonationService.STATUS_UPDATED)) {
@@ -141,7 +130,6 @@ public class DonationController {
 
     @DeleteMapping("/delete/{donationId}")
     public ResponseEntity<?> deleteDonation(@PathVariable UUID donationId) {
-
         String message = donationService.deleteDonation(donationId);
 
         if (message.equals(DonationService.DELETED)) {

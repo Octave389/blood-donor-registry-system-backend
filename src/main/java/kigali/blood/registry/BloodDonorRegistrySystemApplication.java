@@ -9,5 +9,4 @@ public class BloodDonorRegistrySystemApplication {
     public static void main(String[] args) {
         SpringApplication.run(BloodDonorRegistrySystemApplication.class, args);
     }
-
 }

@@ -11,5 +11,4 @@ class BloodDonorRegistrySystemApplicationTests {
     @Test
     void contextLoads() {
     }
-
 }

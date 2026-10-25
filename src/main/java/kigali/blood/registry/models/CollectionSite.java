@@ -12,7 +12,6 @@ import lombok.Setter;
 
 import java.util.UUID;
 
-// a site keeps no list of its officers; CollectionOfficer holds the collection_site_id column
 @Entity
 @Getter
 @Setter
@@ -23,7 +22,6 @@ public class CollectionSite {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    // officers are moved to a site by its number (D4), so the number must point at one site only
     @Positive(message = "Site number must be a positive number")
     @Column(name = "site_number", nullable = false, unique = true)
     private int siteNumber;

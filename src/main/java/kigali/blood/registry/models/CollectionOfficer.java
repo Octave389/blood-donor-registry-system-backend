@@ -43,8 +43,6 @@ public class CollectionOfficer {
     @JoinColumn(name = "collection_site_id", nullable = true)
     private CollectionSite collectionSite;
 
-    // Eager because officers are written to JSON after the transaction has closed.
-    // No default value: an update body that leaves the list out keeps the officer's current types.
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "collection_officer_donation_type",

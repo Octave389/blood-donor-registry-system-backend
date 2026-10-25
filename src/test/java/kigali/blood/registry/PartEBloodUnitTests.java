@@ -18,7 +18,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// E1-E3: blood units and the protection they give their donation
 class PartEBloodUnitTests extends ApiTestSupport {
 
     private static final Map<String, Object> UNIT_BODY =
@@ -31,7 +30,6 @@ class PartEBloodUnitTests extends ApiTestSupport {
 
     @Test
     void e1_savesAUnitForACollectedDonation_labelledToday() throws Exception {
-
         Donation donation = donationWithStatus(COLLECTED);
 
         postJson("/api/blood-units/save?donationId=" + donation.getId(), UNIT_BODY)
@@ -49,14 +47,12 @@ class PartEBloodUnitTests extends ApiTestSupport {
                 .andExpect(jsonPath("$.labelledDate").value(LocalDate.now().toString()))
                 .andExpect(jsonPath("$.donation.donor.donorNumber").value("DN-00917"));
 
-        // Donation has no list of blood units, so its JSON stays the same
         mockMvc.perform(get("/api/donations/" + donation.getId()))
                 .andExpect(jsonPath("$.bloodUnits").doesNotExist());
     }
 
     @Test
     void e1_refusesDonationsThatAreNotCollected() throws Exception {
-
         Donation pledged = donationWithStatus(PLEDGED);
 
         postJson("/api/blood-units/save?donationId=" + pledged.getId(), UNIT_BODY)
@@ -68,7 +64,6 @@ class PartEBloodUnitTests extends ApiTestSupport {
 
     @Test
     void e1_unknownDonation_returns404_andBadBodies_return400() throws Exception {
-
         postJson("/api/blood-units/save?donationId=" + UNKNOWN_ID, UNIT_BODY)
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("The donation with that id does not exist"));
@@ -90,7 +85,6 @@ class PartEBloodUnitTests extends ApiTestSupport {
 
     @Test
     void e2_unitsOfADonor_acrossDonations_newestLabelFirst() throws Exception {
-
         Donor jeanPaul = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
         Donor divine = donor("Divine", "Ingabire", "DN-00918", "O+");
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null);
@@ -107,7 +101,6 @@ class PartEBloodUnitTests extends ApiTestSupport {
                 .andExpect(jsonPath("$[0].component").value("Plasma"))
                 .andExpect(jsonPath("$[1].component").value("Whole blood"));
 
-        // donor numbers are stored upper-case, so the lookup ignores case too
         mockMvc.perform(get("/api/blood-units/donor/dn-00918"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1));
@@ -115,7 +108,6 @@ class PartEBloodUnitTests extends ApiTestSupport {
 
     @Test
     void e2_donorWithoutUnits_andUnknownDonor_giveAnEmptyList() throws Exception {
-
         donor("Claudine", "Uwera", "DN-00920", "B-");
 
         mockMvc.perform(get("/api/blood-units/donor/DN-00920"))
@@ -129,7 +121,6 @@ class PartEBloodUnitTests extends ApiTestSupport {
 
     @Test
     void e3_deleteUnit_thenItsDonationCanGo() throws Exception {
-
         Donation donation = donationWithStatus(COLLECTED);
         BloodUnit unit = bloodUnit(donation, "Whole blood", LocalDate.of(2026, 10, 5));
 
@@ -152,7 +143,6 @@ class PartEBloodUnitTests extends ApiTestSupport {
 
     @Test
     void bloodUnit_updateKeepsDonationAndLabelDate_andListsAll() throws Exception {
-
         Donation donation = donationWithStatus(COLLECTED);
         BloodUnit unit = bloodUnit(donation, "Whole blood", LocalDate.of(2026, 10, 5));
 

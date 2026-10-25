@@ -30,7 +30,6 @@ public class DonationType {
     @Column(name = "name", nullable = false, unique = true)
     private String name;
 
-    // CollectionOfficer owns the join table; this side is read-only and hidden from JSON so it cannot loop
     @JsonIgnore
     @ManyToMany(mappedBy = "donationTypes")
     private List<CollectionOfficer> officers = new ArrayList<>();

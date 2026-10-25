@@ -17,14 +17,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// A1 + A2: entities, relationships and the generic CRUD endpoints of every entity
 class PartACrudTests extends ApiTestSupport {
-
-    // ---------- donation types ----------
 
     @Test
     void a2_donationType_save_get_update_delete() throws Exception {
-
         postJson("/api/donation-types/save", Map.of("name", "  Plasma "))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.message").value("Donation type saved successfully"));
@@ -55,7 +51,6 @@ class PartACrudTests extends ApiTestSupport {
 
     @Test
     void a2_donationType_unknownId_returns404OnGetUpdateDelete() throws Exception {
-
         String message = "The donation type with that id does not exist";
 
         mockMvc.perform(get("/api/donation-types/" + UNKNOWN_ID))
@@ -70,7 +65,6 @@ class PartACrudTests extends ApiTestSupport {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value(message));
 
-        // an id that is not even a UUID cannot exist either
         mockMvc.perform(get("/api/donation-types/not-a-uuid"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value(message));
@@ -78,7 +72,6 @@ class PartACrudTests extends ApiTestSupport {
 
     @Test
     void a2_donationType_rejectsBlankAndDuplicateNames() throws Exception {
-
         donationType("Plasma");
 
         postJson("/api/donation-types/save", Map.of("name", " "))
@@ -92,7 +85,6 @@ class PartACrudTests extends ApiTestSupport {
 
     @Test
     void a2_donationType_heldByAnOfficer_cannotBeDeleted() throws Exception {
-
         DonationType plasma = donationType("Plasma");
         collectionOfficer("Aline", "Mukamana", null, plasma);
 
@@ -102,11 +94,8 @@ class PartACrudTests extends ApiTestSupport {
                         .value("That donation type is held by collection officers, remove it from them first"));
     }
 
-    // ---------- collection sites ----------
-
     @Test
     void a2_collectionSite_save_get_update_delete() throws Exception {
-
         postJson("/api/collection-sites/save", Map.of("siteNumber", 1, "name", "Kigali Central Site"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.message").value("Collection site saved successfully"));
@@ -137,7 +126,6 @@ class PartACrudTests extends ApiTestSupport {
 
     @Test
     void a2_collectionSite_rejectsBadAndDuplicateNumbers_andProtectsTakenSites() throws Exception {
-
         CollectionSite site = collectionSite(1, "Kigali Central Site");
         collectionOfficer("Aline", "Mukamana", site);
 
@@ -155,11 +143,8 @@ class PartACrudTests extends ApiTestSupport {
                         .value("That collection site is taken by a collection officer, move the officer first"));
     }
 
-    // ---------- collection officers ----------
-
     @Test
     void a2_collectionOfficer_saveWithSiteAndTypes_andJsonDoesNotLoop() throws Exception {
-
         CollectionSite site = collectionSite(1, "Kigali Central Site");
         DonationType wholeBlood = donationType("Whole Blood");
         DonationType plasma = donationType("Plasma");
@@ -189,7 +174,6 @@ class PartACrudTests extends ApiTestSupport {
 
     @Test
     void a2_collectionOfficer_rejectsUnknownOrTakenReferences() throws Exception {
-
         CollectionSite site = collectionSite(1, "Kigali Central Site");
         collectionOfficer("Aline", "Mukamana", site);
 
@@ -215,7 +199,6 @@ class PartACrudTests extends ApiTestSupport {
 
     @Test
     void a2_collectionOfficer_updateKeepsTypesUnlessTheBodySendsThem() throws Exception {
-
         DonationType wholeBlood = donationType("Whole Blood");
         DonationType plasma = donationType("Plasma");
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null, wholeBlood, plasma);
@@ -244,7 +227,6 @@ class PartACrudTests extends ApiTestSupport {
 
     @Test
     void a2_collectionOfficer_deleteIsBlockedWhileDonationsPointAtIt() throws Exception {
-
         DonationType plasma = donationType("Plasma");
         CollectionOfficer busy = collectionOfficer("Aline", "Mukamana", null, plasma);
         CollectionOfficer free = collectionOfficer("Eric", "Niyonzima", null, plasma);
@@ -263,11 +245,8 @@ class PartACrudTests extends ApiTestSupport {
                 .andExpect(jsonPath("$.message").value("The collection officer with that id does not exist"));
     }
 
-    // ---------- donors ----------
-
     @Test
     void a2_donor_save_normalizesCodes_andCrudWorks() throws Exception {
-
         postJson("/api/donors/save", Map.of("firstName", "Jean Paul", "lastName", "Ndayisaba",
                 "donorNumber", " dn-00917 ", "bloodGroup", "o+", "phone", "0781000917"))
                 .andExpect(status().isCreated())
@@ -300,7 +279,6 @@ class PartACrudTests extends ApiTestSupport {
 
     @Test
     void a2_donor_rejectsDuplicateNumberAndUnknownBloodGroup() throws Exception {
-
         donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
 
         postJson("/api/donors/save", Map.of("firstName", "Divine", "lastName", "Ingabire",
@@ -316,7 +294,6 @@ class PartACrudTests extends ApiTestSupport {
 
     @Test
     void a2_donor_withDonations_cannotBeDeleted() throws Exception {
-
         Donor donor = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
         donation(LocalDate.now().plusDays(2), donor, collectionOfficer("Aline", "Mukamana", null), PLEDGED);
 
@@ -325,11 +302,8 @@ class PartACrudTests extends ApiTestSupport {
                 .andExpect(jsonPath("$.message").value("That donor has donations, delete them first"));
     }
 
-    // ---------- donations ----------
-
     @Test
     void a2_donation_save_get_update_delete() throws Exception {
-
         Donor donor = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null);
 
@@ -366,7 +340,6 @@ class PartACrudTests extends ApiTestSupport {
 
     @Test
     void a2_donation_rejectsMissingFieldsAndUnknownReferences() throws Exception {
-
         Donor donor = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null);
 

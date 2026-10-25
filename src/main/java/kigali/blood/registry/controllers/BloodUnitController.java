@@ -21,16 +21,14 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping({"/api/blood-units", "/api/blood-unit"})
+@RequestMapping("/api/blood-units")
 @RequiredArgsConstructor
 public class BloodUnitController {
 
     private final BloodUnitService bloodUnitService;
 
-    // E1
     @PostMapping("/save")
     public ResponseEntity<?> saveBloodUnit(@RequestParam UUID donationId, @RequestBody BloodUnit bloodUnit) {
-
         String message = bloodUnitService.saveBloodUnit(donationId, bloodUnit);
 
         if (message.equals(BloodUnitService.SAVED)) {
@@ -47,7 +45,6 @@ public class BloodUnitController {
         return ResponseEntity.ok(bloodUnitService.getAllBloodUnits());
     }
 
-    // E2
     @GetMapping("/donor/{donorNumber}")
     public ResponseEntity<?> getBloodUnitsOfDonor(@PathVariable String donorNumber) {
         return ResponseEntity.ok(bloodUnitService.getBloodUnitsOfDonor(donorNumber));
@@ -55,7 +52,6 @@ public class BloodUnitController {
 
     @GetMapping("/{bloodUnitId}")
     public ResponseEntity<?> getBloodUnitById(@PathVariable UUID bloodUnitId) {
-
         Optional<BloodUnit> bloodUnit = bloodUnitService.getBloodUnitById(bloodUnitId);
 
         if (bloodUnit.isPresent()) {
@@ -67,7 +63,6 @@ public class BloodUnitController {
 
     @PutMapping("/update/{bloodUnitId}")
     public ResponseEntity<?> updateBloodUnit(@PathVariable UUID bloodUnitId, @RequestBody BloodUnit bloodUnit) {
-
         String message = bloodUnitService.updateBloodUnit(bloodUnitId, bloodUnit);
 
         if (message.equals(BloodUnitService.UPDATED)) {
@@ -79,10 +74,8 @@ public class BloodUnitController {
         }
     }
 
-    // E3
     @DeleteMapping("/delete/{bloodUnitId}")
     public ResponseEntity<?> deleteBloodUnit(@PathVariable UUID bloodUnitId) {
-
         String message = bloodUnitService.deleteBloodUnit(bloodUnitId);
 
         if (message.equals(BloodUnitService.DELETED)) {

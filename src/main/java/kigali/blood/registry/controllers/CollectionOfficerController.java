@@ -23,7 +23,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping({"/api/collection-officers", "/api/collection-officer"})
+@RequestMapping("/api/collection-officers")
 @RequiredArgsConstructor
 public class CollectionOfficerController {
 
@@ -31,7 +31,6 @@ public class CollectionOfficerController {
 
     @PostMapping("/save")
     public ResponseEntity<?> saveCollectionOfficer(@RequestBody CollectionOfficer officer) {
-
         String message = collectionOfficerService.saveCollectionOfficer(officer);
 
         if (message.equals(CollectionOfficerService.SAVED)) {
@@ -50,7 +49,6 @@ public class CollectionOfficerController {
         return ResponseEntity.ok(collectionOfficerService.getAllCollectionOfficers());
     }
 
-    // C1
     @GetMapping("/by-donation-type")
     public ResponseEntity<?> getCollectionOfficersByDonationType(@RequestParam String name) {
         return ResponseEntity.ok(collectionOfficerService.getCollectionOfficersByDonationType(name));
@@ -58,7 +56,6 @@ public class CollectionOfficerController {
 
     @GetMapping("/{collectionOfficerId}")
     public ResponseEntity<?> getCollectionOfficerById(@PathVariable UUID collectionOfficerId) {
-
         Optional<CollectionOfficer> officer = collectionOfficerService.getCollectionOfficerById(collectionOfficerId);
 
         if (officer.isPresent()) {
@@ -71,7 +68,6 @@ public class CollectionOfficerController {
     @PutMapping("/update/{collectionOfficerId}")
     public ResponseEntity<?> updateCollectionOfficer(@PathVariable UUID collectionOfficerId,
                                                      @RequestBody CollectionOfficer officer) {
-
         String message = collectionOfficerService.updateCollectionOfficer(collectionOfficerId, officer);
 
         if (message.equals(CollectionOfficerService.UPDATED)) {
@@ -87,10 +83,8 @@ public class CollectionOfficerController {
         }
     }
 
-    // D3
     @PutMapping("/{collectionOfficerId}/donation-types/{donationTypeId}")
     public ResponseEntity<?> addDonationType(@PathVariable UUID collectionOfficerId, @PathVariable UUID donationTypeId) {
-
         String message = collectionOfficerService.addDonationType(collectionOfficerId, donationTypeId);
 
         if (message.equals(CollectionOfficerService.TYPE_ADDED)) {
@@ -102,10 +96,8 @@ public class CollectionOfficerController {
         }
     }
 
-    // D4
     @PatchMapping("/{collectionOfficerId}/collection-site")
     public ResponseEntity<?> changeCollectionSite(@PathVariable UUID collectionOfficerId, @RequestParam int siteNumber) {
-
         String message = collectionOfficerService.changeCollectionSite(collectionOfficerId, siteNumber);
 
         if (message.equals(CollectionOfficerService.SITE_CHANGED)) {
@@ -119,7 +111,6 @@ public class CollectionOfficerController {
 
     @DeleteMapping("/delete/{collectionOfficerId}")
     public ResponseEntity<?> deleteCollectionOfficer(@PathVariable UUID collectionOfficerId) {
-
         String message = collectionOfficerService.deleteCollectionOfficer(collectionOfficerId);
 
         if (message.equals(CollectionOfficerService.DELETED)) {

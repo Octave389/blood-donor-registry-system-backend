@@ -12,15 +12,12 @@ import java.util.UUID;
 @Repository
 public interface DonorRepository extends JpaRepository<Donor, UUID> {
 
-    // B1 (DERIVED): case-insensitive blood group, sorted by last name
     List<Donor> findByBloodGroupIgnoreCaseOrderByLastNameAsc(String bloodGroup);
 
     boolean existsByDonorNumber(String donorNumber);
 
     boolean existsByDonorNumberAndIdNot(String donorNumber, UUID id);
 
-    // C4 (JPQL): Donor keeps no list of donations, so the query starts at Donation and walks the
-    // single-valued paths; DISTINCT keeps a donor with several donations from appearing twice
     @Query("SELECT DISTINCT d.donor FROM Donation d "
             + "WHERE d.collectionOfficer.id = :collectionOfficerId "
             + "ORDER BY d.donor.lastName ASC, d.donor.firstName ASC")

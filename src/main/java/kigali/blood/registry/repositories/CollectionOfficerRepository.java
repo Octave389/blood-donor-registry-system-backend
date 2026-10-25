@@ -16,7 +16,6 @@ public interface CollectionOfficerRepository extends JpaRepository<CollectionOff
 
     boolean existsByCollectionSiteIdAndIdNot(UUID collectionSiteId, UUID id);
 
-    // C1 (JPQL): donationTypes is a collection, so it needs a real JOIN; LOWER on both sides ignores case
     @Query("SELECT DISTINCT o FROM CollectionOfficer o JOIN o.donationTypes t "
             + "WHERE LOWER(t.name) = LOWER(:name) "
             + "ORDER BY o.lastName ASC, o.firstName ASC")

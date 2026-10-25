@@ -34,17 +34,10 @@ public class CollectionSiteService {
 
     @Transactional
     public String saveCollectionSite(CollectionSite collectionSite) {
-
-        collectionSite.setName(normalize(collectionSite.getName()));
-
-        String error = firstViolation(validator, collectionSite);
+        String error = normalizeAndValidate(collectionSite, null);
 
         if (error != null) {
             return error;
-        }
-
-        if (collectionSiteRepo.existsBySiteNumber(collectionSite.getSiteNumber())) {
-            return SITE_NUMBER_TAKEN;
         }
 
         collectionSite.setId(null);
@@ -55,23 +48,16 @@ public class CollectionSiteService {
 
     @Transactional
     public String updateCollectionSite(UUID id, CollectionSite collectionSite) {
-
         CollectionSite existing = collectionSiteRepo.findById(id).orElse(null);
 
         if (existing == null) {
             return NOT_FOUND;
         }
 
-        collectionSite.setName(normalize(collectionSite.getName()));
-
-        String error = firstViolation(validator, collectionSite);
+        String error = normalizeAndValidate(collectionSite, id);
 
         if (error != null) {
             return error;
-        }
-
-        if (collectionSiteRepo.existsBySiteNumberAndIdNot(collectionSite.getSiteNumber(), id)) {
-            return SITE_NUMBER_TAKEN;
         }
 
         existing.setSiteNumber(collectionSite.getSiteNumber());
@@ -89,21 +75,18 @@ public class CollectionSiteService {
         return collectionSiteRepo.findById(id);
     }
 
-    // C2
     public List<CollectionSite> getFreeCollectionSites() {
         return collectionSiteRepo.findFreeCollectionSites();
     }
 
     @Transactional
     public String deleteCollectionSite(UUID id) {
-
         CollectionSite existing = collectionSiteRepo.findById(id).orElse(null);
 
         if (existing == null) {
             return NOT_FOUND;
         }
 
-        // an officer's collection_site_id still points here; D4 can move the officer first
         if (collectionOfficerRepo.existsByCollectionSiteId(id)) {
             return TAKEN_BY_OFFICER;
         }
@@ -111,5 +94,21 @@ public class CollectionSiteService {
         collectionSiteRepo.delete(existing);
 
         return DELETED;
+    }
+
+    private String normalizeAndValidate(CollectionSite collectionSite, UUID currentId) {
+        collectionSite.setName(normalize(collectionSite.getName()));
+
+        String error = firstViolation(validator, collectionSite);
+
+        if (error != null) {
+            return error;
+        }
+
+        boolean numberTaken = currentId == null
+                ? collectionSiteRepo.existsBySiteNumber(collectionSite.getSiteNumber())
+                : collectionSiteRepo.existsBySiteNumberAndIdNot(collectionSite.getSiteNumber(), currentId);
+
+        return numberTaken ? SITE_NUMBER_TAKEN : null;
     }
 }

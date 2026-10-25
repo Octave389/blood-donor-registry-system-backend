@@ -35,10 +35,8 @@ public class BloodUnitService {
 
     private final Validator validator;
 
-    // E1
     @Transactional
     public String saveBloodUnit(UUID donationId, BloodUnit bloodUnit) {
-
         Donation donation = donationRepo.findById(donationId).orElse(null);
 
         if (donation == null) {
@@ -67,7 +65,6 @@ public class BloodUnitService {
 
     @Transactional
     public String updateBloodUnit(UUID id, BloodUnit bloodUnit) {
-
         BloodUnit existing = bloodUnitRepo.findById(id).orElse(null);
 
         if (existing == null) {
@@ -82,7 +79,6 @@ public class BloodUnitService {
             return error;
         }
 
-        // the donation it came from and the day it was labelled do not change
         existing.setComponent(bloodUnit.getComponent());
         existing.setStorageNote(bloodUnit.getStorageNote());
         existing.setVolumeMl(bloodUnit.getVolumeMl());
@@ -99,15 +95,12 @@ public class BloodUnitService {
         return bloodUnitRepo.findById(id);
     }
 
-    // E2: donor numbers are stored upper-case, so dn-00917 finds DN-00917
     public List<BloodUnit> getBloodUnitsOfDonor(String donorNumber) {
         return bloodUnitRepo.findBloodUnitsOfDonor(normalizeUpper(donorNumber));
     }
 
-    // E3
     @Transactional
     public String deleteBloodUnit(UUID id) {
-
         if (!bloodUnitRepo.existsById(id)) {
             return NOT_FOUND;
         }

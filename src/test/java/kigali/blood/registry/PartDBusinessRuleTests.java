@@ -23,14 +23,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// D1-D4: business rules and the donation state machine
 class PartDBusinessRuleTests extends ApiTestSupport {
-
-    // ---------- D1 ----------
 
     @Test
     void d1_pastDate_returns400() throws Exception {
-
         Donor donor = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null);
 
@@ -44,7 +40,6 @@ class PartDBusinessRuleTests extends ApiTestSupport {
 
     @Test
     void d1_todayIsAllowed_andANewDonationAlwaysStartsPledged() throws Exception {
-
         Donor donor = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null);
 
@@ -58,7 +53,6 @@ class PartDBusinessRuleTests extends ApiTestSupport {
 
     @Test
     void d1_officerAlreadyBusyThatDay_returns409() throws Exception {
-
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null);
         Donor first = donor("Patrick", "Mugisha", "DN-00919", "A+");
         Donor second = donor("Claudine", "Uwera", "DN-00920", "B-");
@@ -73,7 +67,6 @@ class PartDBusinessRuleTests extends ApiTestSupport {
 
     @Test
     void d1_aDeferredDonationFreesTheDay() throws Exception {
-
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null);
         Donor first = donor("Patrick", "Mugisha", "DN-00919", "A+");
         Donor second = donor("Claudine", "Uwera", "DN-00920", "B-");
@@ -89,7 +82,6 @@ class PartDBusinessRuleTests extends ApiTestSupport {
 
     @Test
     void d1_putNeverChangesTheStatus_andRespectsTheBusyDayRule() throws Exception {
-
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null);
         Donor donor = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
         Donation busy = donation(LocalDate.now().plusDays(4), donor, officer, PLEDGED);
@@ -112,7 +104,6 @@ class PartDBusinessRuleTests extends ApiTestSupport {
 
     @Test
     void d1_aPastDonationCanStillBeEditedIfItKeepsItsDate() throws Exception {
-
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null);
         Donor donor = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
         Donation old = donation(LocalDate.now().minusDays(20), donor, officer, COLLECTED);
@@ -126,8 +117,6 @@ class PartDBusinessRuleTests extends ApiTestSupport {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Donation date cannot be in the past"));
     }
-
-    // ---------- D2 ----------
 
     @ParameterizedTest(name = "{0} -> {1} answers {2}")
     @CsvSource({
@@ -149,7 +138,6 @@ class PartDBusinessRuleTests extends ApiTestSupport {
             "DEFERRED,  DEFERRED,  400"
     })
     void d2_transitionMatrix(DonationStatus from, DonationStatus to, int expectedStatus) throws Exception {
-
         Donation donation = donation(LocalDate.now().plusDays(1), donor("Jean Paul", "Ndayisaba", "DN-00917", "O+"),
                 collectionOfficer("Aline", "Mukamana", null), from);
 
@@ -167,7 +155,6 @@ class PartDBusinessRuleTests extends ApiTestSupport {
 
     @Test
     void d2_unknownDonation_returns404_andUnknownStatus_returns400() throws Exception {
-
         mockMvc.perform(patch("/api/donations/" + UNKNOWN_ID + "/status").param("status", "SCREENED"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("The donation with that id does not exist"));
@@ -180,11 +167,8 @@ class PartDBusinessRuleTests extends ApiTestSupport {
                 .andExpect(jsonPath("$.message").value("status must be one of PLEDGED, SCREENED, COLLECTED, DEFERRED"));
     }
 
-    // ---------- D3 ----------
-
     @Test
     void d3_addsTheTypeAndKeepsTheOthers_thenRefusesADuplicate() throws Exception {
-
         DonationType wholeBlood = donationType("Whole Blood");
         DonationType plasma = donationType("Plasma");
         CollectionOfficer officer = collectionOfficer("Eric", "Niyonzima", null, wholeBlood);
@@ -205,7 +189,6 @@ class PartDBusinessRuleTests extends ApiTestSupport {
 
     @Test
     void d3_unknownOfficerOrType_returns404() throws Exception {
-
         DonationType plasma = donationType("Plasma");
         CollectionOfficer officer = collectionOfficer("Eric", "Niyonzima", null);
 
@@ -218,11 +201,8 @@ class PartDBusinessRuleTests extends ApiTestSupport {
                 .andExpect(jsonPath("$.message").value("The donation type with that id does not exist"));
     }
 
-    // ---------- D4 ----------
-
     @Test
     void d4_movesTheOfficer_andTheOldSiteBecomesFree() throws Exception {
-
         CollectionSite site1 = collectionSite(1, "Kigali Central Site");
         collectionSite(4, "Rubavu Regional Site");
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", site1);
@@ -241,7 +221,6 @@ class PartDBusinessRuleTests extends ApiTestSupport {
 
     @Test
     void d4_siteTakenByAnotherOfficer_returns409() throws Exception {
-
         CollectionSite site1 = collectionSite(1, "Kigali Central Site");
         CollectionSite site2 = collectionSite(2, "Huye Regional Site");
         collectionOfficer("Aline", "Mukamana", site1);
@@ -251,14 +230,12 @@ class PartDBusinessRuleTests extends ApiTestSupport {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("That collection site is taken by another collection officer"));
 
-        // asking for the site the officer already has is not a conflict
         mockMvc.perform(patch("/api/collection-officers/" + eric.getId() + "/collection-site").param("siteNumber", "2"))
                 .andExpect(status().isOk());
     }
 
     @Test
     void d4_unknownOfficerOrSiteNumber_returns404() throws Exception {
-
         collectionSite(4, "Rubavu Regional Site");
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null);
 

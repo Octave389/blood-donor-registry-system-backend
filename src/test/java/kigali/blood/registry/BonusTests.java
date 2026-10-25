@@ -20,12 +20,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Bonus: dashboard summary and paginated donations
 class BonusTests extends ApiTestSupport {
 
     @Test
     void dashboard_countsEverything_inAFixedKeyOrder() throws Exception {
-
         CollectionSite site1 = collectionSite(1, "Kigali Central Site");
         collectionSite(2, "Huye Regional Site");
         collectionSite(3, "Musanze Regional Site");
@@ -54,7 +52,6 @@ class BonusTests extends ApiTestSupport {
 
     @Test
     void page_sortsAndSlicesTheDonations() throws Exception {
-
         Donor donor = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null);
         List.of(5, 12, 15, 20, 28).forEach(day -> donation(LocalDate.of(2026, 10, day), donor, officer, PLEDGED));
@@ -76,7 +73,6 @@ class BonusTests extends ApiTestSupport {
                 .andExpect(jsonPath("$.content.length()").value(2))
                 .andExpect(jsonPath("$.content[1].donationDate").value("2026-10-05"));
 
-        // without parameters: first page of 5, oldest first
         mockMvc.perform(get("/api/donations/page"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(5))

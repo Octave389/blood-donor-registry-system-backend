@@ -37,11 +37,9 @@ public class BloodUnit {
     @Column(name = "volume_ml", nullable = false)
     private int volumeMl;
 
-    // set by the service to the day the unit is saved (E1)
     @Column(name = "labelled_date", nullable = false)
     private LocalDate labelledDate;
 
-    // Donation keeps no List<BloodUnit>: the link lives only on this side, so the JSON has no loop
     @ManyToOne
     @JoinColumn(name = "donation_id", nullable = false)
     private Donation donation;

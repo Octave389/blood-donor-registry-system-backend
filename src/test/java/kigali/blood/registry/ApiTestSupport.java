@@ -32,8 +32,6 @@ import java.util.UUID;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
-// Each test talks to the real controllers over MockMvc; every request commits like it would in
-// production, and the tables are emptied before each test.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -67,7 +65,6 @@ public abstract class ApiTestSupport {
 
     @BeforeEach
     void emptyTables() {
-        // children first, so no foreign key points at a row that is already gone
         bloodUnitRepo.deleteAll();
         donationRepo.deleteAll();
         collectionOfficerRepo.deleteAll();
@@ -84,7 +81,6 @@ public abstract class ApiTestSupport {
         return mockMvc.perform(put(url).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body)));
     }
 
-    // the {"id": "..."} shape a client sends to point at another record
     protected static Map<String, Object> ref(UUID id) {
         return Map.of("id", id.toString());
     }

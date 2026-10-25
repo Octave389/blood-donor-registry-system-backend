@@ -14,7 +14,6 @@ public class DashboardController {
 
     private final DashboardService dashboardService;
 
-    // Bonus
     @GetMapping("/summary")
     public ResponseEntity<?> getSummary() {
         return ResponseEntity.ok(dashboardService.getSummary());

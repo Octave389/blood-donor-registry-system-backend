@@ -19,7 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping({"/api/collection-sites", "/api/collection-site"})
+@RequestMapping("/api/collection-sites")
 @RequiredArgsConstructor
 public class CollectionSiteController {
 
@@ -27,7 +27,6 @@ public class CollectionSiteController {
 
     @PostMapping("/save")
     public ResponseEntity<?> saveCollectionSite(@RequestBody CollectionSite collectionSite) {
-
         String message = collectionSiteService.saveCollectionSite(collectionSite);
 
         if (message.equals(CollectionSiteService.SAVED)) {
@@ -44,7 +43,6 @@ public class CollectionSiteController {
         return ResponseEntity.ok(collectionSiteService.getAllCollectionSites());
     }
 
-    // C2
     @GetMapping("/free")
     public ResponseEntity<?> getFreeCollectionSites() {
         return ResponseEntity.ok(collectionSiteService.getFreeCollectionSites());
@@ -52,7 +50,6 @@ public class CollectionSiteController {
 
     @GetMapping("/{collectionSiteId}")
     public ResponseEntity<?> getCollectionSiteById(@PathVariable UUID collectionSiteId) {
-
         Optional<CollectionSite> collectionSite = collectionSiteService.getCollectionSiteById(collectionSiteId);
 
         if (collectionSite.isPresent()) {
@@ -65,7 +62,6 @@ public class CollectionSiteController {
     @PutMapping("/update/{collectionSiteId}")
     public ResponseEntity<?> updateCollectionSite(@PathVariable UUID collectionSiteId,
                                                   @RequestBody CollectionSite collectionSite) {
-
         String message = collectionSiteService.updateCollectionSite(collectionSiteId, collectionSite);
 
         if (message.equals(CollectionSiteService.UPDATED)) {
@@ -81,7 +77,6 @@ public class CollectionSiteController {
 
     @DeleteMapping("/delete/{collectionSiteId}")
     public ResponseEntity<?> deleteCollectionSite(@PathVariable UUID collectionSiteId) {
-
         String message = collectionSiteService.deleteCollectionSite(collectionSiteId);
 
         if (message.equals(CollectionSiteService.DELETED)) {

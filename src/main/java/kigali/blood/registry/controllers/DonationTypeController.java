@@ -19,7 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping({"/api/donation-types", "/api/donation-type"})
+@RequestMapping("/api/donation-types")
 @RequiredArgsConstructor
 public class DonationTypeController {
 
@@ -27,7 +27,6 @@ public class DonationTypeController {
 
     @PostMapping("/save")
     public ResponseEntity<?> saveDonationType(@RequestBody DonationType donationType) {
-
         String message = donationTypeService.saveDonationType(donationType);
 
         if (message.equals(DonationTypeService.SAVED)) {
@@ -44,7 +43,6 @@ public class DonationTypeController {
         return ResponseEntity.ok(donationTypeService.getAllDonationTypes());
     }
 
-    // C3
     @GetMapping("/unused")
     public ResponseEntity<?> getUnusedDonationTypes() {
         return ResponseEntity.ok(donationTypeService.getUnusedDonationTypes());
@@ -52,7 +50,6 @@ public class DonationTypeController {
 
     @GetMapping("/{donationTypeId}")
     public ResponseEntity<?> getDonationTypeById(@PathVariable UUID donationTypeId) {
-
         Optional<DonationType> donationType = donationTypeService.getDonationTypeById(donationTypeId);
 
         if (donationType.isPresent()) {
@@ -65,7 +62,6 @@ public class DonationTypeController {
     @PutMapping("/update/{donationTypeId}")
     public ResponseEntity<?> updateDonationType(@PathVariable UUID donationTypeId,
                                                 @RequestBody DonationType donationType) {
-
         String message = donationTypeService.updateDonationType(donationTypeId, donationType);
 
         if (message.equals(DonationTypeService.UPDATED)) {
@@ -81,7 +77,6 @@ public class DonationTypeController {
 
     @DeleteMapping("/delete/{donationTypeId}")
     public ResponseEntity<?> deleteDonationType(@PathVariable UUID donationTypeId) {
-
         String message = donationTypeService.deleteDonationType(donationTypeId);
 
         if (message.equals(DonationTypeService.DELETED)) {

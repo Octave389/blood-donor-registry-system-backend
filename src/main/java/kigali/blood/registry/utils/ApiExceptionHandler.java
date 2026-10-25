@@ -21,20 +21,16 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-// Input Spring cannot even bind is answered here once, so controllers and services need no try/catch.
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
     public static final String DATE_FORMAT = "Dates must use the format yyyy-MM-dd";
 
-    // a path or query value that cannot become its Java type, e.g. /api/donors/abc or ?status=WRONG
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Map<String, String>> handleBadParameter(MethodArgumentTypeMismatchException e) {
-
         Class<?> type = e.getRequiredType();
 
         if (type == UUID.class) {
-            // a malformed id can never belong to a record, so it gets the same answer as an unknown one
             return ApiResponses.message("The " + recordName(e.getName()) + " with that id does not exist",
                     HttpStatus.NOT_FOUND);
         } else if (type != null && type.isEnum()) {
@@ -46,7 +42,6 @@ public class ApiExceptionHandler {
         }
     }
 
-    // dates a controller parses itself, e.g. /api/donations/between?start=2026-13-01
     @ExceptionHandler(DateTimeParseException.class)
     public ResponseEntity<Map<String, String>> handleBadDate(DateTimeParseException e) {
         return ApiResponses.message(DATE_FORMAT, HttpStatus.BAD_REQUEST);
@@ -57,12 +52,9 @@ public class ApiExceptionHandler {
         return ApiResponses.message(e.getParameterName() + " is required", HttpStatus.BAD_REQUEST);
     }
 
-    // a body that is not JSON, or JSON with a wrong value such as "donationDate": "20-10-2026"
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, String>> handleUnreadableBody(HttpMessageNotReadableException e) {
-
         if (e.getCause() instanceof InvalidFormatException invalid) {
-
             Class<?> type = invalid.getTargetType();
             String field = lastField(invalid.getPath());
 
@@ -78,19 +70,16 @@ public class ApiExceptionHandler {
         return ApiResponses.message("Request body is missing or malformed", HttpStatus.BAD_REQUEST);
     }
 
-    // an unknown sort property on the paging endpoint, e.g. sort=colour,desc
     @ExceptionHandler(PropertyReferenceException.class)
     public ResponseEntity<Map<String, String>> handleUnknownSortProperty(PropertyReferenceException e) {
         return ApiResponses.message("Unknown sort property " + e.getPropertyName(), HttpStatus.BAD_REQUEST);
     }
 
-    // last line of defence, e.g. two requests saving the same donor number at the same moment
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, String>> handleIntegrityViolation(DataIntegrityViolationException e) {
         return ApiResponses.message("That change conflicts with data already saved", HttpStatus.CONFLICT);
     }
 
-    // collectionOfficerId -> "collection officer"
     private static String recordName(String parameterName) {
         return parameterName.replaceAll("Id$", "")
                 .replaceAll("([a-z])([A-Z])", "$1 $2")

@@ -22,7 +22,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping({"/api/donors", "/api/donor"})
+@RequestMapping("/api/donors")
 @RequiredArgsConstructor
 public class DonorController {
 
@@ -30,7 +30,6 @@ public class DonorController {
 
     @PostMapping("/save")
     public ResponseEntity<?> saveDonor(@RequestBody Donor donor) {
-
         String message = donorService.saveDonor(donor);
 
         if (message.equals(DonorService.SAVED)) {
@@ -47,17 +46,13 @@ public class DonorController {
         return ResponseEntity.ok(donorService.getAllDonors());
     }
 
-    // B1: a raw "+" in a query string reaches the server as a space (?bloodGroup=O+ arrives as "O "),
-    // and no blood group contains a space, so spaces are turned back into "+"
     @GetMapping("/by-blood-group")
     public ResponseEntity<?> getDonorsByBloodGroup(@RequestParam String bloodGroup) {
-        return ResponseEntity.ok(donorService.getDonorsByBloodGroup(bloodGroup.replace(' ', '+')));
+        return ResponseEntity.ok(donorService.getDonorsByBloodGroup(restorePlusSign(bloodGroup)));
     }
 
-    // C4
     @GetMapping("/of-collection-officer/{collectionOfficerId}")
     public ResponseEntity<?> getDonorsOfCollectionOfficer(@PathVariable UUID collectionOfficerId) {
-
         Optional<List<Donor>> donors = donorService.getDonorsOfCollectionOfficer(collectionOfficerId);
 
         if (donors.isPresent()) {
@@ -69,7 +64,6 @@ public class DonorController {
 
     @GetMapping("/{donorId}")
     public ResponseEntity<?> getDonorById(@PathVariable UUID donorId) {
-
         Optional<Donor> donor = donorService.getDonorById(donorId);
 
         if (donor.isPresent()) {
@@ -81,7 +75,6 @@ public class DonorController {
 
     @PutMapping("/update/{donorId}")
     public ResponseEntity<?> updateDonor(@PathVariable UUID donorId, @RequestBody Donor donor) {
-
         String message = donorService.updateDonor(donorId, donor);
 
         if (message.equals(DonorService.UPDATED)) {
@@ -97,7 +90,6 @@ public class DonorController {
 
     @DeleteMapping("/delete/{donorId}")
     public ResponseEntity<?> deleteDonor(@PathVariable UUID donorId) {
-
         String message = donorService.deleteDonor(donorId);
 
         if (message.equals(DonorService.DELETED)) {
@@ -107,5 +99,9 @@ public class DonorController {
         } else {
             return ApiResponses.message(message, HttpStatus.CONFLICT);
         }
+    }
+
+    private static String restorePlusSign(String bloodGroupFromQueryString) {
+        return bloodGroupFromQueryString.replace(' ', '+');
     }
 }

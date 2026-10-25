@@ -47,7 +47,6 @@ public class CollectionOfficerService {
 
     @Transactional
     public String saveCollectionOfficer(CollectionOfficer officer) {
-
         normalizeFields(officer);
 
         String error = firstViolation(validator, officer);
@@ -76,7 +75,6 @@ public class CollectionOfficerService {
 
     @Transactional
     public String updateCollectionOfficer(UUID id, CollectionOfficer officer) {
-
         CollectionOfficer existing = collectionOfficerRepo.findById(id).orElse(null);
 
         if (existing == null) {
@@ -91,9 +89,7 @@ public class CollectionOfficerService {
             return error;
         }
 
-        // the site and the donation types are only replaced when the body sends them
         if (officer.getCollectionSite() != null) {
-
             error = resolveCollectionSite(officer, id);
 
             if (error != null) {
@@ -104,7 +100,6 @@ public class CollectionOfficerService {
         }
 
         if (officer.getDonationTypes() != null) {
-
             error = resolveDonationTypes(officer);
 
             if (error != null) {
@@ -131,15 +126,12 @@ public class CollectionOfficerService {
         return collectionOfficerRepo.findById(id);
     }
 
-    // C1
     public List<CollectionOfficer> getCollectionOfficersByDonationType(String name) {
         return collectionOfficerRepo.findOfficersByDonationType(name.trim());
     }
 
-    // D3: CollectionOfficer owns the join table, so adding to its list writes one new row and keeps the others
     @Transactional
     public String addDonationType(UUID collectionOfficerId, UUID donationTypeId) {
-
         CollectionOfficer officer = collectionOfficerRepo.findById(collectionOfficerId).orElse(null);
 
         if (officer == null) {
@@ -165,10 +157,8 @@ public class CollectionOfficerService {
         return TYPE_ADDED;
     }
 
-    // D4: the officer holds collection_site_id, so pointing it at the new site frees the old one
     @Transactional
     public String changeCollectionSite(UUID collectionOfficerId, int siteNumber) {
-
         CollectionOfficer officer = collectionOfficerRepo.findById(collectionOfficerId).orElse(null);
 
         if (officer == null) {
@@ -193,19 +183,16 @@ public class CollectionOfficerService {
 
     @Transactional
     public String deleteCollectionOfficer(UUID id) {
-
         CollectionOfficer existing = collectionOfficerRepo.findById(id).orElse(null);
 
         if (existing == null) {
             return NOT_FOUND;
         }
 
-        // donations keep the officer who handled them, so that history has to go first
         if (donationRepo.existsByCollectionOfficerId(id)) {
             return HAS_DONATIONS;
         }
 
-        // the officer owns the join table, so Hibernate also removes its donation type rows
         collectionOfficerRepo.delete(existing);
 
         return DELETED;
@@ -217,9 +204,7 @@ public class CollectionOfficerService {
         officer.setPhone(normalize(officer.getPhone()));
     }
 
-    // currentOfficerId is null on save and the officer's own id on update
     private String resolveCollectionSite(CollectionOfficer officer, UUID currentOfficerId) {
-
         if (officer.getCollectionSite() == null) {
             return null;
         }
@@ -249,15 +234,11 @@ public class CollectionOfficerService {
         return null;
     }
 
-    // swaps the {"id": ...} stubs from the body for the stored types, dropping repeats
     private String resolveDonationTypes(CollectionOfficer officer) {
-
         List<DonationType> found = new ArrayList<>();
 
         if (officer.getDonationTypes() != null) {
-
             for (DonationType item : officer.getDonationTypes()) {
-
                 if (item == null || item.getId() == null) {
                     return "Donation type id is required";
                 }

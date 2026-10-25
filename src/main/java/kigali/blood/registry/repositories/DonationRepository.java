@@ -15,13 +15,10 @@ import java.util.UUID;
 @Repository
 public interface DonationRepository extends JpaRepository<Donation, UUID> {
 
-    // B2 (DERIVED): enum parameter, earliest donation first
     List<Donation> findByStatusOrderByDonationDateAsc(DonationStatus status);
 
-    // B3 (DERIVED): Between includes both end dates
     List<Donation> findByDonationDateBetweenOrderByDonationDateAsc(LocalDate start, LocalDate end);
 
-    // D1: does the officer already hold that day with a donation that is not DEFERRED?
     boolean existsByCollectionOfficerIdAndDonationDateAndStatusNot(UUID collectionOfficerId, LocalDate donationDate,
                                                                    DonationStatus status);
 
@@ -29,19 +26,15 @@ public interface DonationRepository extends JpaRepository<Donation, UUID> {
 
     boolean existsByCollectionOfficerId(UUID collectionOfficerId);
 
-    // dashboard
     long countByDonationDate(LocalDate donationDate);
 
     long countByStatus(DonationStatus status);
 
-    // F1 (JPQL): one row per status that occurs, e.g. ["PLEDGED", 4]; a status nobody has forms no group
     @Query("SELECT d.status, COUNT(d) FROM Donation d "
             + "GROUP BY d.status "
             + "ORDER BY COUNT(d) DESC, d.status ASC")
     List<Object[]> countDonationsPerStatus();
 
-    // F2 (JPQL): a single bulk UPDATE that sets every donation of the officer on that day to DEFERRED,
-    // except the COLLECTED ones; it returns how many rows it updated
     @Modifying(clearAutomatically = true)
     @Query("UPDATE Donation d SET d.status = kigali.blood.registry.models.DonationStatus.DEFERRED "
             + "WHERE d.collectionOfficer.id = :collectionOfficerId "

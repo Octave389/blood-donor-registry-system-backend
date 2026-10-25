@@ -15,7 +15,6 @@ public interface DonationTypeRepository extends JpaRepository<DonationType, UUID
 
     boolean existsByNameIgnoreCaseAndIdNot(String name, UUID id);
 
-    // C3 (JPQL): IS EMPTY tests the officers collection itself, nothing is counted
     @Query("SELECT t FROM DonationType t WHERE t.officers IS EMPTY ORDER BY t.name ASC")
     List<DonationType> findUnusedDonationTypes();
 }

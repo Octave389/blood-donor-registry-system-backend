@@ -20,7 +20,6 @@
 								"exec": [
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
 									"pm.collectionVariables.set('snapshot', JSON.stringify(pm.response.json()));",
-									"// values unique to this run, so a run that was stopped half-way never blocks the next one",
 									"pm.collectionVariables.set('runId', String(Date.now()).slice(-6));",
 									"pm.collectionVariables.set('tmpSiteNumber', String(1000 + Math.floor(Math.random() * 9000)));"
 								]
@@ -62,7 +61,6 @@
 									"  pm.expect(withSite).to.not.be.empty;",
 									"  pm.expect(heldTypes).to.not.be.empty;",
 									"});",
-									"// Plasma (the spec's own example) when an officer holds it, otherwise any type held by an officer",
 									"const held = heldTypes.find(t => t.name.toLowerCase() === 'plasma') || heldTypes[0];",
 									"const showcase = officers.find(o => o.collectionSite && o.donationTypes.length > 0) || officers[0];",
 									"pm.collectionVariables.set('heldTypeId', held.id);",
@@ -103,7 +101,6 @@
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
 									"const donations = pm.response.json();",
 									"pm.test('Step 0 donations are loaded (see README)', () => pm.expect(donations.length).to.be.at.least(10));",
-									"// the officer with the most donations is used by C4 and by the delete protection checks",
 									"const perOfficer = {};",
 									"donations.forEach(d => { perOfficer[d.collectionOfficer.id] = (perOfficer[d.collectionOfficer.id] || 0) + 1; });",
 									"const busyOfficerId = Object.keys(perOfficer).sort((a, b) => perOfficer[b] - perOfficer[a])[0];",
@@ -147,7 +144,6 @@
 								"exec": [
 									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
 									"const units = pm.response.json();",
-									"// DN-00917 (the tracked donor of Step 0) when it has units, otherwise any donor that has some",
 									"const chosen = units.find(u => u.donation.donor.donorNumber === 'DN-00917') || units[0];",
 									"pm.collectionVariables.set('unitDonorNumber', chosen ? chosen.donation.donor.donorNumber : 'DN-00917');",
 									"pm.collectionVariables.set('unitsExpected', chosen ? 'yes' : 'no');"
@@ -3549,7 +3545,6 @@
 			"script": {
 				"type": "text/javascript",
 				"exec": [
-					"// dates are worked out before every request (local time, like the API), so any request can be sent alone",
 					"const day = offset => {",
 					"  const d = new Date();",
 					"  d.setDate(d.getDate() + offset);",

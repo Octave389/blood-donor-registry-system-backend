@@ -26,9 +26,7 @@ public class DashboardService {
 
     private final BloodUnitRepository bloodUnitRepo;
 
-    // Bonus: a LinkedHashMap keeps the keys in this order in the JSON
     public LinkedHashMap<String, Long> getSummary() {
-
         LinkedHashMap<String, Long> summary = new LinkedHashMap<>();
 
         summary.put("donors", donorRepo.count());

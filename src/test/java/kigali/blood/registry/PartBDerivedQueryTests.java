@@ -13,12 +13,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// B1-B3: queries solved by repository method names only
 class PartBDerivedQueryTests extends ApiTestSupport {
 
     @Test
     void b1_donorsByBloodGroup_ignoreCase_sortedByLastName() throws Exception {
-
         donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
         donor("Divine", "Ingabire", "DN-00918", "O+");
         donor("Samuel", "Habimana", "DN-00921", "O+");
@@ -38,11 +36,9 @@ class PartBDerivedQueryTests extends ApiTestSupport {
 
     @Test
     void b1_rawPlusInTheUrl_stillMeansPositive() throws Exception {
-
         donor("Divine", "Ingabire", "DN-00918", "O+");
         donor("Claudine", "Uwera", "DN-00920", "O-");
 
-        // what Tomcat hands over for ?bloodGroup=O+ typed without encoding
         mockMvc.perform(get("/api/donors/by-blood-group").param("bloodGroup", "O "))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
@@ -51,7 +47,6 @@ class PartBDerivedQueryTests extends ApiTestSupport {
 
     @Test
     void b2_donationsByStatus_earliestFirst() throws Exception {
-
         Donor donor = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null);
         donation(LocalDate.of(2026, 11, 17), donor, officer, PLEDGED);
@@ -65,7 +60,6 @@ class PartBDerivedQueryTests extends ApiTestSupport {
                 .andExpect(jsonPath("$[0].donationDate").value("2026-10-20"))
                 .andExpect(jsonPath("$[1].donationDate").value("2026-11-17"));
 
-        // the status parameter is read without case
         mockMvc.perform(get("/api/donations/by-status").param("status", "collected"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1));
@@ -80,7 +74,6 @@ class PartBDerivedQueryTests extends ApiTestSupport {
 
     @Test
     void b3_donationsBetween_includesBothEnds_orderedByDate() throws Exception {
-
         Donor donor = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null);
         donation(LocalDate.of(2026, 10, 31), donor, officer, PLEDGED);
@@ -99,7 +92,6 @@ class PartBDerivedQueryTests extends ApiTestSupport {
 
     @Test
     void b3_badDates_return400() throws Exception {
-
         mockMvc.perform(get("/api/donations/between").param("start", "01/10/2026").param("end", "2026-10-31"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Dates must use the format yyyy-MM-dd"));

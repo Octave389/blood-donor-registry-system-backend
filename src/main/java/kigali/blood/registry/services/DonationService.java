@@ -50,7 +50,6 @@ public class DonationService {
 
     @Transactional
     public String saveDonation(Donation donation) {
-
         donation.setLocation(normalize(donation.getLocation()));
 
         String error = firstViolation(validator, donation);
@@ -59,7 +58,6 @@ public class DonationService {
             return error;
         }
 
-        // D1: today is still allowed, only earlier days are refused
         if (donation.getDonationDate().isBefore(LocalDate.now())) {
             return PAST_DATE;
         }
@@ -76,12 +74,10 @@ public class DonationService {
             return error;
         }
 
-        // D1: a DEFERRED donation no longer holds the officer's day
         if (isOfficerBusy(donation)) {
             return OFFICER_BUSY;
         }
 
-        // D1: whatever the body says, a new donation starts as PLEDGED
         donation.setId(null);
         donation.setStatus(PLEDGED);
         donationRepo.save(donation);
@@ -91,7 +87,6 @@ public class DonationService {
 
     @Transactional
     public String updateDonation(UUID id, Donation donation) {
-
         Donation existing = donationRepo.findById(id).orElse(null);
 
         if (existing == null) {
@@ -108,7 +103,6 @@ public class DonationService {
 
         boolean dateChanges = !donation.getDonationDate().equals(existing.getDonationDate());
 
-        // a donation that keeps its date can still be edited after that day has passed
         if (dateChanges && donation.getDonationDate().isBefore(LocalDate.now())) {
             return PAST_DATE;
         }
@@ -127,12 +121,10 @@ public class DonationService {
 
         boolean officerChanges = !donation.getCollectionOfficer().getId().equals(existing.getCollectionOfficer().getId());
 
-        // moving a live donation to another day or officer must respect the same D1 rule
         if (existing.getStatus() != DEFERRED && (dateChanges || officerChanges) && isOfficerBusy(donation)) {
             return OFFICER_BUSY;
         }
 
-        // D2: PUT leaves the status alone; it only changes through PATCH /{id}/status
         existing.setDonationDate(donation.getDonationDate());
         existing.setLocation(donation.getLocation());
         existing.setDonor(donation.getDonor());
@@ -142,10 +134,8 @@ public class DonationService {
         return UPDATED;
     }
 
-    // D2
     @Transactional
     public String changeStatus(UUID id, DonationStatus status) {
-
         Donation donation = donationRepo.findById(id).orElse(null);
 
         if (donation == null) {
@@ -170,30 +160,24 @@ public class DonationService {
         return donationRepo.findById(id);
     }
 
-    // B2
     public List<Donation> getDonationsByStatus(DonationStatus status) {
         return donationRepo.findByStatusOrderByDonationDateAsc(status);
     }
 
-    // B3
     public List<Donation> getDonationsBetween(LocalDate start, LocalDate end) {
         return donationRepo.findByDonationDateBetweenOrderByDonationDateAsc(start, end);
     }
 
-    // Bonus
     public Page<Donation> getDonationsPage(Pageable pageable) {
         return donationRepo.findAll(pageable);
     }
 
-    // F1
     public List<Object[]> getDonationCountsByStatus() {
         return donationRepo.countDonationsPerStatus();
     }
 
-    // F2: @Transactional is required around the @Modifying UPDATE
     @Transactional
     public String cancelDay(UUID collectionOfficerId, LocalDate date) {
-
         int cancelled = donationRepo.cancelDay(collectionOfficerId, date);
 
         return cancelled + " donations cancelled";
@@ -201,14 +185,12 @@ public class DonationService {
 
     @Transactional
     public String deleteDonation(UUID id) {
-
         Donation existing = donationRepo.findById(id).orElse(null);
 
         if (existing == null) {
             return NOT_FOUND;
         }
 
-        // E3
         if (bloodUnitRepo.existsByDonationId(id)) {
             return HAS_BLOOD_UNITS;
         }
@@ -223,9 +205,7 @@ public class DonationService {
                 donation.getCollectionOfficer().getId(), donation.getDonationDate(), DEFERRED);
     }
 
-    // swaps the {"id": ...} stub from the body for the stored donor
     private String resolveDonor(Donation donation) {
-
         UUID donorId = donation.getDonor().getId();
 
         if (donorId == null) {
@@ -244,7 +224,6 @@ public class DonationService {
     }
 
     private String resolveCollectionOfficer(Donation donation) {
-
         UUID officerId = donation.getCollectionOfficer().getId();
 
         if (officerId == null) {

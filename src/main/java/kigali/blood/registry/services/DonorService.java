@@ -38,17 +38,10 @@ public class DonorService {
 
     @Transactional
     public String saveDonor(Donor donor) {
-
-        normalizeFields(donor);
-
-        String error = firstViolation(validator, donor);
+        String error = normalizeAndValidate(donor, null);
 
         if (error != null) {
             return error;
-        }
-
-        if (donorRepo.existsByDonorNumber(donor.getDonorNumber())) {
-            return DONOR_NUMBER_TAKEN;
         }
 
         donor.setId(null);
@@ -59,23 +52,16 @@ public class DonorService {
 
     @Transactional
     public String updateDonor(UUID id, Donor donor) {
-
         Donor existing = donorRepo.findById(id).orElse(null);
 
         if (existing == null) {
             return NOT_FOUND;
         }
 
-        normalizeFields(donor);
-
-        String error = firstViolation(validator, donor);
+        String error = normalizeAndValidate(donor, id);
 
         if (error != null) {
             return error;
-        }
-
-        if (donorRepo.existsByDonorNumberAndIdNot(donor.getDonorNumber(), id)) {
-            return DONOR_NUMBER_TAKEN;
         }
 
         existing.setFirstName(donor.getFirstName());
@@ -96,14 +82,11 @@ public class DonorService {
         return donorRepo.findById(id);
     }
 
-    // B1
     public List<Donor> getDonorsByBloodGroup(String bloodGroup) {
         return donorRepo.findByBloodGroupIgnoreCaseOrderByLastNameAsc(bloodGroup.trim());
     }
 
-    // C4: empty means the officer does not exist; an empty list means the officer has no donations yet
     public Optional<List<Donor>> getDonorsOfCollectionOfficer(UUID collectionOfficerId) {
-
         if (!collectionOfficerRepo.existsById(collectionOfficerId)) {
             return Optional.empty();
         }
@@ -113,7 +96,6 @@ public class DonorService {
 
     @Transactional
     public String deleteDonor(UUID id) {
-
         Donor existing = donorRepo.findById(id).orElse(null);
 
         if (existing == null) {
@@ -129,11 +111,23 @@ public class DonorService {
         return DELETED;
     }
 
-    private void normalizeFields(Donor donor) {
+    private String normalizeAndValidate(Donor donor, UUID currentId) {
         donor.setFirstName(normalize(donor.getFirstName()));
         donor.setLastName(normalize(donor.getLastName()));
         donor.setDonorNumber(normalizeUpper(donor.getDonorNumber()));
         donor.setBloodGroup(normalizeUpper(donor.getBloodGroup()));
         donor.setPhone(normalize(donor.getPhone()));
+
+        String error = firstViolation(validator, donor);
+
+        if (error != null) {
+            return error;
+        }
+
+        boolean numberTaken = currentId == null
+                ? donorRepo.existsByDonorNumber(donor.getDonorNumber())
+                : donorRepo.existsByDonorNumberAndIdNot(donor.getDonorNumber(), currentId);
+
+        return numberTaken ? DONOR_NUMBER_TAKEN : null;
     }
 }

@@ -18,14 +18,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// F1-F2: report and bulk update
 class PartFReportTests extends ApiTestSupport {
 
     private static final LocalDate DAY = LocalDate.of(2026, 10, 20);
 
     @Test
     void f1_countPerStatus_busiestFirst_andMissingStatusesLeftOut() throws Exception {
-
         Donor donor = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
         CollectionOfficer officer = collectionOfficer("Aline", "Mukamana", null);
         donation(LocalDate.of(2026, 11, 3), donor, officer, PLEDGED);
@@ -48,7 +46,6 @@ class PartFReportTests extends ApiTestSupport {
 
     @Test
     void f2_defersTheOfficersDay_exceptCollected() throws Exception {
-
         CollectionOfficer aline = collectionOfficer("Aline", "Mukamana", null);
         CollectionOfficer eric = collectionOfficer("Eric", "Niyonzima", null);
         Donor donor = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
@@ -59,7 +56,6 @@ class PartFReportTests extends ApiTestSupport {
         Donation otherOfficer = donation(DAY, donor, eric, PLEDGED);
         Donation otherDay = donation(DAY.plusDays(1), donor, aline, PLEDGED);
 
-        // every donation of Aline on that day except the COLLECTED one: PLEDGED, SCREENED and DEFERRED
         mockMvc.perform(patch("/api/donations/cancel-day")
                         .param("collectionOfficerId", aline.getId().toString())
                         .param("date", "2026-10-20"))
@@ -76,7 +72,6 @@ class PartFReportTests extends ApiTestSupport {
 
     @Test
     void f2_dayWithoutDonations_cancelsNothing_andBadDate_returns400() throws Exception {
-
         mockMvc.perform(patch("/api/donations/cancel-day")
                         .param("collectionOfficerId", UNKNOWN_ID.toString())
                         .param("date", "2026-10-20"))

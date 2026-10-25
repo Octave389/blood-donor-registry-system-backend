@@ -10,7 +10,6 @@ import java.util.Locale;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    // ?status=pledged works as well as ?status=PLEDGED; an unknown name still fails and is answered with 400
     @Override
     public void addFormatters(FormatterRegistry registry) {
         registry.addConverter(String.class, DonationStatus.class,

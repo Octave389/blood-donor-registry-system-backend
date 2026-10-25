@@ -15,12 +15,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// C1-C4: JPQL queries with joins
 class PartCJpqlQueryTests extends ApiTestSupport {
 
     @Test
     void c1_officersByDonationType_ignoreCase_eachOfficerOnce() throws Exception {
-
         DonationType wholeBlood = donationType("Whole Blood");
         DonationType plasma = donationType("Plasma");
         DonationType platelets = donationType("Platelets");
@@ -33,7 +31,6 @@ class PartCJpqlQueryTests extends ApiTestSupport {
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].lastName").value("Mukamana"))
                 .andExpect(jsonPath("$[1].lastName").value("Uwimana"))
-                // the officer still shows all of their types, not only the one searched for
                 .andExpect(jsonPath("$[0].donationTypes.length()").value(2));
 
         mockMvc.perform(get("/api/collection-officers/by-donation-type").param("name", "WHOLE BLOOD"))
@@ -47,7 +44,6 @@ class PartCJpqlQueryTests extends ApiTestSupport {
 
     @Test
     void c2_freeSites_areTheOnesNoOfficerPointsAt_sortedByNumber() throws Exception {
-
         CollectionSite site1 = collectionSite(1, "Kigali Central Site");
         collectionSite(4, "Rubavu Regional Site");
         CollectionSite site3 = collectionSite(3, "Musanze Regional Site");
@@ -64,7 +60,6 @@ class PartCJpqlQueryTests extends ApiTestSupport {
 
     @Test
     void c3_unusedDonationTypes_haveNoOfficers() throws Exception {
-
         DonationType wholeBlood = donationType("Whole Blood");
         DonationType plasma = donationType("Plasma");
         donationType("Platelets");
@@ -80,7 +75,6 @@ class PartCJpqlQueryTests extends ApiTestSupport {
 
     @Test
     void c4_donorsOfOfficer_distinct_sortedByLastName() throws Exception {
-
         CollectionOfficer aline = collectionOfficer("Aline", "Mukamana", null);
         CollectionOfficer eric = collectionOfficer("Eric", "Niyonzima", null);
         Donor jeanPaul = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+");
@@ -103,7 +97,6 @@ class PartCJpqlQueryTests extends ApiTestSupport {
 
     @Test
     void c4_officerWithoutDonations_givesEmptyList_unknownOfficerGives404() throws Exception {
-
         CollectionOfficer grace = collectionOfficer("Grace", "Uwimana", null);
 
         mockMvc.perform(get("/api/donors/of-collection-officer/" + grace.getId()))

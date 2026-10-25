@@ -29,10 +29,6 @@ import static kigali.blood.registry.models.DonationStatus.DEFERRED;
 import static kigali.blood.registry.models.DonationStatus.PLEDGED;
 import static kigali.blood.registry.models.DonationStatus.SCREENED;
 
-// Loads the "Step 0" dataset of the specification into an EMPTY database. It only runs with the
-// "seed" profile (mvnw spring-boot:run -Dspring-boot.run.profiles=seed). It writes through the
-// repositories on purpose: the dataset holds past donations such as 2026-10-20, which the API
-// itself refuses once the D1 rules are in place.
 @Slf4j
 @Component
 @Profile("seed")
@@ -54,7 +50,6 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-
         long existingRows = donationTypeRepo.count() + collectionSiteRepo.count() + collectionOfficerRepo.count()
                 + donorRepo.count() + donationRepo.count() + bloodUnitRepo.count();
 
@@ -66,27 +61,23 @@ public class DataSeeder implements CommandLineRunner {
         DonationType wholeBlood = donationType("Whole Blood");
         DonationType plasma = donationType("Plasma");
         DonationType platelets = donationType("Platelets");
-        donationType("Double Red Cells"); // held by no officer (C3)
+        donationType("Double Red Cells");
 
         CollectionSite site1 = collectionSite(1, "Kigali Central Site");
         CollectionSite site2 = collectionSite(2, "Huye Regional Site");
         CollectionSite site3 = collectionSite(3, "Musanze Regional Site");
-        collectionSite(4, "Rubavu Regional Site"); // stays unassigned (C2)
+        collectionSite(4, "Rubavu Regional Site");
 
-        // one officer with 2 donation types, the others with 1
         CollectionOfficer aline = collectionOfficer("Aline", "Mukamana", "0788123401", site1, wholeBlood, plasma);
         CollectionOfficer eric = collectionOfficer("Eric", "Niyonzima", "0788123402", site2, wholeBlood);
         CollectionOfficer grace = collectionOfficer("Grace", "Uwimana", "0788123403", site3, platelets);
 
-        // three donors share O+; DN-00917 is the donor tracked through the queries
         Donor jeanPaul = donor("Jean Paul", "Ndayisaba", "DN-00917", "O+", "0781000917");
         Donor divine = donor("Divine", "Ingabire", "DN-00918", "O+", "0781000918");
         Donor patrick = donor("Patrick", "Mugisha", "DN-00919", "A+", "0781000919");
         Donor claudine = donor("Claudine", "Uwera", "DN-00920", "B-", "0781000920");
         Donor samuel = donor("Samuel", "Habimana", "DN-00921", "O+", "0781000921");
 
-        // 10 donations over Oct/Nov 2026 with all four statuses; DN-00917 has 3 donations and
-        // Aline has 2 donations on 2026-10-20, one of them DEFERRED
         Donation first = donation("2026-10-05", jeanPaul, aline, COLLECTED, "Kigali Central Site");
         Donation second = donation("2026-10-12", divine, eric, COLLECTED, "Huye Regional Site");
         Donation third = donation("2026-10-15", jeanPaul, grace, COLLECTED, "Musanze Regional Site");
@@ -98,8 +89,6 @@ public class DataSeeder implements CommandLineRunner {
         donation("2026-11-17", jeanPaul, aline, PLEDGED, "Kigali Convention Centre Blood Drive");
         donation("2026-11-24", patrick, eric, SCREENED, "Huye Regional Site");
 
-        // blood units of the COLLECTED donations, labelled on the day the blood was taken;
-        // DN-00917's units come from two different donations (E2)
         bloodUnit(first, "Whole blood", "Stored in fridge B", 450);
         bloodUnit(third, "Plasma", "Frozen at -30C in freezer 2", 250);
         bloodUnit(second, "Platelets", "Kept on the agitator at 22C", 300);
