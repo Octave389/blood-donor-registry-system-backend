@@ -1,0 +1,3680 @@
+{
+	"info": {
+		"_postman_id": "117a90ea-d843-4509-9284-64502ad13bde",
+		"name": "Blood Donor Registry System - Midterm",
+		"description": "Blood Donor Registry System API (blood-donor-registry-system) - Byiringiro Octave, student ID 27493.\n\nOne request per requirement, named by its ID (A1, A2, B1 ... F2, Bonus); error cases carry the expected status in brackets.\n\nHow to run: start the API (README), make sure the database holds the Step 0 data, then run the whole collection\nin order (Collection Runner, or `npx newman run <this file>`). \"0 - Setup\" finds the Step 0 records by their\nbusiness keys, the parts work on records created for the run, and \"Cleanup\" deletes them again, so the\ncollection can be run any number of times. baseUrl defaults to http://localhost:8081.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "0 - Setup (run first)",
+			"description": "Read-only requests that find the Step 0 records by their business keys and keep their ids in collection variables, so the collection works on any database holding the Step 0 data. Nothing is changed here.",
+			"item": [
+				{
+					"name": "Setup - Dashboard snapshot",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set('snapshot', JSON.stringify(pm.response.json()));",
+									"// values unique to this run, so a run that was stopped half-way never blocks the next one",
+									"pm.collectionVariables.set('runId', String(Date.now()).slice(-6));",
+									"pm.collectionVariables.set('tmpSiteNumber', String(1000 + Math.floor(Math.random() * 9000)));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/dashboard/summary",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"dashboard",
+								"summary"
+							]
+						},
+						"description": "Keeps the counts before the run; the last request checks that the run left the database as it found it."
+					},
+					"response": []
+				},
+				{
+					"name": "Setup - Find the seed collection officers",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const officers = pm.response.json();",
+									"const aline = officers.find(o => o.lastName === 'Mukamana');",
+									"const eric = officers.find(o => o.lastName === 'Niyonzima');",
+									"pm.test('Step 0 officers are loaded (see README)', () => {",
+									"  pm.expect(aline, 'officer Mukamana').to.exist;",
+									"  pm.expect(eric, 'officer Niyonzima').to.exist;",
+									"});",
+									"pm.collectionVariables.set('seedOfficerId', aline.id);",
+									"pm.collectionVariables.set('seedOfficer2Id', eric.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"all"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Setup - Find the seed donation types",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const plasma = pm.response.json().find(t => t.name === 'Plasma');",
+									"pm.test('Donation type Plasma exists', () => pm.expect(plasma).to.exist);",
+									"pm.collectionVariables.set('plasmaId', plasma.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donation-types/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donation-types",
+								"all"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Setup - Find the seed donor DN-00917",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const donor = pm.response.json().find(d => d.donorNumber === 'DN-00917');",
+									"pm.test('Donor DN-00917 exists', () => pm.expect(donor).to.exist);",
+									"pm.collectionVariables.set('seedDonorId', donor.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donors/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donors",
+								"all"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Setup - Find seed collection site 1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const site = pm.response.json().find(s => s.siteNumber === 1);",
+									"pm.test('Collection site 1 exists', () => pm.expect(site).to.exist);",
+									"pm.collectionVariables.set('seedSite1Id', site.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-sites/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-sites",
+								"all"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Setup - Find a seed PLEDGED donation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const pledged = pm.response.json().find(d => d.status === 'PLEDGED' && d.donor.donorNumber.startsWith('DN-'));",
+									"pm.test('A PLEDGED donation exists', () => pm.expect(pledged).to.exist);",
+									"pm.collectionVariables.set('seedPledgedDonationId', pledged.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"all"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Part A - Domain model and CRUD",
+			"description": "A1 is the schema (checked through the JSON shape). A2 runs the generic CRUD endpoints on records created for this run (\"Postman ...\"); their deletes are in the Cleanup folder at the end.",
+			"item": [
+				{
+					"name": "A1 - Officer JSON shows its donation types without looping",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const officer = pm.response.json();",
+									"pm.test('Officer has its collection site and donation types', () => {",
+									"  pm.expect(officer.collectionSite.siteNumber).to.be.a('number');",
+									"  pm.expect(officer.donationTypes).to.be.an('array').that.is.not.empty;",
+									"});",
+									"pm.test('Donation types do not list officers (no JSON loop)', () => {",
+									"  officer.donationTypes.forEach(t => pm.expect(t).to.not.have.property('officers'));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/{{seedOfficerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"{{seedOfficerId}}"
+							]
+						},
+						"description": "DonationType.officers is @JsonIgnore, so an officer shows its types and the types do not list officers again."
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Save donation type (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 201', () => pm.response.to.have.status(201));",
+									"pm.test('Message is \"Donation type saved successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Donation type saved successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/donation-types/save",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donation-types",
+								"save"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Postman Type {{runId}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get all donation types (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const created = pm.response.json().find(t => t.name === 'Postman Type ' + pm.collectionVariables.get('runId'));",
+									"pm.test('The new donation type is listed', () => pm.expect(created).to.exist);",
+									"pm.collectionVariables.set('tmpTypeId', created.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donation-types/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donation-types",
+								"all"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get donation type by id (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Right donation type', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('tmpTypeId')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donation-types/{{tmpTypeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donation-types",
+								"{{tmpTypeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Update donation type (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Donation type updated successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Donation type updated successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/donation-types/update/{{tmpTypeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donation-types",
+								"update",
+								"{{tmpTypeId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Postman Type {{runId}} updated\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get donation type with unknown id (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The donation type with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The donation type with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donation-types/{{unknownId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donation-types",
+								"{{unknownId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Delete donation type held by officers (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 409', () => pm.response.to.have.status(409));",
+									"pm.test('Message is \"That donation type is held by collection officers, remove it from them first\"', () => pm.expect(pm.response.json().message).to.eql(\"That donation type is held by collection officers, remove it from them first\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donation-types/delete/{{plasmaId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donation-types",
+								"delete",
+								"{{plasmaId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Save collection site (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 201', () => pm.response.to.have.status(201));",
+									"pm.test('Message is \"Collection site saved successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Collection site saved successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-sites/save",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-sites",
+								"save"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"siteNumber\": {{tmpSiteNumber}},\n  \"name\": \"Postman Site {{runId}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get all collection sites (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const number = Number(pm.collectionVariables.get('tmpSiteNumber'));",
+									"const created = pm.response.json().find(s => s.siteNumber === number);",
+									"pm.test('The new collection site is listed', () => pm.expect(created).to.exist);",
+									"pm.collectionVariables.set('tmpSiteId', created.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-sites/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-sites",
+								"all"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get collection site by id (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Right site number', () =>",
+									"  pm.expect(pm.response.json().siteNumber).to.eql(Number(pm.collectionVariables.get('tmpSiteNumber'))));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-sites/{{tmpSiteId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-sites",
+								"{{tmpSiteId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Update collection site (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Collection site updated successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Collection site updated successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-sites/update/{{tmpSiteId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-sites",
+								"update",
+								"{{tmpSiteId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"siteNumber\": {{tmpSiteNumber}},\n  \"name\": \"Postman Site {{runId}} updated\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get collection site with unknown id (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The collection site with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The collection site with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-sites/{{unknownId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-sites",
+								"{{unknownId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Delete collection site taken by an officer (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 409', () => pm.response.to.have.status(409));",
+									"pm.test('Message is \"That collection site is taken by a collection officer, move the officer first\"', () => pm.expect(pm.response.json().message).to.eql(\"That collection site is taken by a collection officer, move the officer first\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-sites/delete/{{seedSite1Id}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-sites",
+								"delete",
+								"{{seedSite1Id}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Save collection officer (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 201', () => pm.response.to.have.status(201));",
+									"pm.test('Message is \"Collection officer saved successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Collection officer saved successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/save",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"save"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Officer {{runId}}\",\n  \"phone\": \"0788000000\",\n  \"collectionSite\": {\n    \"id\": \"{{tmpSiteId}}\"\n  },\n  \"donationTypes\": [\n    {\n      \"id\": \"{{tmpTypeId}}\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get all collection officers (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const created = pm.response.json().find(o => o.lastName === 'Officer ' + pm.collectionVariables.get('runId'));",
+									"pm.test('The new collection officer is listed', () => pm.expect(created).to.exist);",
+									"pm.collectionVariables.set('tmpOfficerId', created.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"all"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get collection officer by id (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const officer = pm.response.json();",
+									"pm.test('Officer works at the new site and holds the new type', () => {",
+									"  pm.expect(officer.collectionSite.id).to.eql(pm.collectionVariables.get('tmpSiteId'));",
+									"  pm.expect(officer.donationTypes.map(t => t.id)).to.eql([pm.collectionVariables.get('tmpTypeId')]);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/{{tmpOfficerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"{{tmpOfficerId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Update collection officer (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Collection officer updated successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Collection officer updated successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/update/{{tmpOfficerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"update",
+								"{{tmpOfficerId}}"
+							]
+						},
+						"description": "The site and the donation types are left out of the body, so the officer keeps them.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Officer {{runId}}\",\n  \"phone\": \"0788999999\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get collection officer with unknown id (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The collection officer with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The collection officer with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/{{unknownId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"{{unknownId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Delete collection officer with donations (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 409', () => pm.response.to.have.status(409));",
+									"pm.test('Message is \"That collection officer has donations, delete them first\"', () => pm.expect(pm.response.json().message).to.eql(\"That collection officer has donations, delete them first\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/delete/{{seedOfficerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"delete",
+								"{{seedOfficerId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Save donor (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 201', () => pm.response.to.have.status(201));",
+									"pm.test('Message is \"Donor saved successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Donor saved successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/donors/save",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donors",
+								"save"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Donor {{runId}}\",\n  \"donorNumber\": \"PM-{{runId}}\",\n  \"bloodGroup\": \"AB-\",\n  \"phone\": \"0781000000\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get all donors (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const created = pm.response.json().find(d => d.donorNumber === 'PM-' + pm.collectionVariables.get('runId'));",
+									"pm.test('The new donor is listed', () => pm.expect(created).to.exist);",
+									"pm.collectionVariables.set('tmpDonorId', created.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donors/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donors",
+								"all"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get donor by id (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Right donor', () => pm.expect(pm.response.json().donorNumber).to.eql('PM-' + pm.collectionVariables.get('runId')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donors/{{tmpDonorId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donors",
+								"{{tmpDonorId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Update donor (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Donor updated successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Donor updated successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/donors/update/{{tmpDonorId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donors",
+								"update",
+								"{{tmpDonorId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Donor {{runId}}\",\n  \"donorNumber\": \"PM-{{runId}}\",\n  \"bloodGroup\": \"AB-\",\n  \"phone\": \"0781999999\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get donor with unknown id (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The donor with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The donor with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donors/{{unknownId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donors",
+								"{{unknownId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Save donor with a donor number already used (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 409', () => pm.response.to.have.status(409));",
+									"pm.test('Message is \"A donor with that donor number already exists\"', () => pm.expect(pm.response.json().message).to.eql(\"A donor with that donor number already exists\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/donors/save",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donors",
+								"save"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"Copy\",\n  \"lastName\": \"Donor\",\n  \"donorNumber\": \"DN-00917\",\n  \"bloodGroup\": \"O+\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Delete donor with donations (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 409', () => pm.response.to.have.status(409));",
+									"pm.test('Message is \"That donor has donations, delete them first\"', () => pm.expect(pm.response.json().message).to.eql(\"That donor has donations, delete them first\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donors/delete/{{seedDonorId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donors",
+								"delete",
+								"{{seedDonorId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Save donation (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 201', () => pm.response.to.have.status(201));",
+									"pm.test('Message is \"Donation saved successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Donation saved successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/save",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"save"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"donationDate\": \"{{futureDate}}\",\n  \"location\": \"Postman Blood Drive\",\n  \"donor\": {\n    \"id\": \"{{tmpDonorId}}\"\n  },\n  \"collectionOfficer\": {\n    \"id\": \"{{tmpOfficerId}}\"\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get all donations (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const created = pm.response.json().find(d => d.donor.id === pm.collectionVariables.get('tmpDonorId'));",
+									"pm.test('The new donation is listed', () => pm.expect(created).to.exist);",
+									"pm.collectionVariables.set('tmpDonationId', created.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"all"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get donation by id (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const donation = pm.response.json();",
+									"pm.test('Donation carries its donor and officer', () => {",
+									"  pm.expect(donation.donor.donorNumber).to.eql('PM-' + pm.collectionVariables.get('runId'));",
+									"  pm.expect(donation.collectionOfficer.id).to.eql(pm.collectionVariables.get('tmpOfficerId'));",
+									"  pm.expect(donation.donationDate).to.eql(pm.collectionVariables.get('futureDate'));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/{{tmpDonationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"{{tmpDonationId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Update donation (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Donation updated successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Donation updated successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/update/{{tmpDonationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"update",
+								"{{tmpDonationId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"donationDate\": \"{{futureDate}}\",\n  \"location\": \"Postman Blood Drive (moved hall)\",\n  \"donor\": {\n    \"id\": \"{{tmpDonorId}}\"\n  },\n  \"collectionOfficer\": {\n    \"id\": \"{{tmpOfficerId}}\"\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Get donation with unknown id (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The donation with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The donation with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/{{unknownId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"{{unknownId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Part B - Derived queries",
+			"description": "Queries solved only by repository method names.",
+			"item": [
+				{
+					"name": "B1 - Donors by blood group O+",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const donors = pm.response.json();",
+									"pm.test('At least two O+ donors, DN-00917 among them', () => {",
+									"  pm.expect(donors.length).to.be.at.least(2);",
+									"  pm.expect(donors.map(d => d.donorNumber)).to.include('DN-00917');",
+									"});",
+									"pm.test('Every donor is O+', () => donors.forEach(d => pm.expect(d.bloodGroup.toUpperCase()).to.eql('O+')));",
+									"pm.test('Sorted by last name', () => {",
+									"  const names = donors.map(d => d.lastName);",
+									"  pm.expect(names).to.eql([...names].sort((a, b) => a.localeCompare(b)));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donors/by-blood-group?bloodGroup=O+",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donors",
+								"by-blood-group"
+							],
+							"query": [
+								{
+									"key": "bloodGroup",
+									"value": "O+"
+								}
+							]
+						},
+						"description": "findByBloodGroupIgnoreCaseOrderByLastNameAsc. A raw \"+\" in a URL arrives as a space; the API turns it back into \"+\"."
+					},
+					"response": []
+				},
+				{
+					"name": "B1 - Donors by blood group, lower case (o%2B)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Case does not matter', () => pm.expect(pm.response.json().length).to.be.at.least(2));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donors/by-blood-group?bloodGroup=o%2B",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donors",
+								"by-blood-group"
+							],
+							"query": [
+								{
+									"key": "bloodGroup",
+									"value": "o%2B"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "B2 - Donations by status PLEDGED",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const donations = pm.response.json();",
+									"pm.test('Only PLEDGED donations', () => {",
+									"  pm.expect(donations).to.not.be.empty;",
+									"  donations.forEach(d => pm.expect(d.status).to.eql('PLEDGED'));",
+									"});",
+									"pm.test('Earliest donation first', () => {",
+									"  const dates = donations.map(d => d.donationDate);",
+									"  pm.expect(dates).to.eql([...dates].sort());",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/by-status?status=PLEDGED",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"by-status"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "PLEDGED"
+								}
+							]
+						},
+						"description": "findByStatusOrderByDonationDateAsc with the enum as parameter."
+					},
+					"response": []
+				},
+				{
+					"name": "B3 - Donations between 2026-10-01 and 2026-10-31",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const dates = pm.response.json().map(d => d.donationDate);",
+									"pm.test('Every donation is inside the range (both ends included)', () => {",
+									"  pm.expect(dates).to.not.be.empty;",
+									"  dates.forEach(date => pm.expect(date >= '2026-10-01' && date <= '2026-10-31').to.be.true);",
+									"});",
+									"pm.test('Ordered by donation date', () => pm.expect(dates).to.eql([...dates].sort()));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/between?start=2026-10-01&end=2026-10-31",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"between"
+							],
+							"query": [
+								{
+									"key": "start",
+									"value": "2026-10-01"
+								},
+								{
+									"key": "end",
+									"value": "2026-10-31"
+								}
+							]
+						},
+						"description": "findByDonationDateBetweenOrderByDonationDateAsc; the controller parses the ISO dates."
+					},
+					"response": []
+				},
+				{
+					"name": "B3 - Badly written date (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => pm.response.to.have.status(400));",
+									"pm.test('Message is \"Dates must use the format yyyy-MM-dd\"', () => pm.expect(pm.response.json().message).to.eql(\"Dates must use the format yyyy-MM-dd\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/between?start=01-10-2026&end=2026-10-31",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"between"
+							],
+							"query": [
+								{
+									"key": "start",
+									"value": "01-10-2026"
+								},
+								{
+									"key": "end",
+									"value": "2026-10-31"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Part C - JPQL with joins",
+			"description": "Queries written with @Query.",
+			"item": [
+				{
+					"name": "C1 - Collection officers by donation type plasma",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const officers = pm.response.json();",
+									"pm.test('Officer Mukamana holds Plasma', () => pm.expect(officers.map(o => o.lastName)).to.include('Mukamana'));",
+									"pm.test('Every officer holds Plasma', () => officers.forEach(o =>",
+									"  pm.expect(o.donationTypes.map(t => t.name.toLowerCase())).to.include('plasma')));",
+									"pm.test('Each officer appears once', () => {",
+									"  const ids = officers.map(o => o.id);",
+									"  pm.expect(new Set(ids).size).to.eql(ids.length);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/by-donation-type?name=plasma",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"by-donation-type"
+							],
+							"query": [
+								{
+									"key": "name",
+									"value": "plasma"
+								}
+							]
+						},
+						"description": "JOIN on the donationTypes collection with LOWER on both sides."
+					},
+					"response": []
+				},
+				{
+					"name": "C2 - Free collection sites",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const numbers = pm.response.json().map(s => s.siteNumber);",
+									"pm.test('Site 4 is free, sites 1-3 are not', () => {",
+									"  pm.expect(numbers).to.include(4);",
+									"  [1, 2, 3].forEach(n => pm.expect(numbers).to.not.include(n));",
+									"});",
+									"pm.test('Ordered by site number', () => pm.expect(numbers).to.eql([...numbers].sort((a, b) => a - b)));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-sites/free",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-sites",
+								"free"
+							]
+						},
+						"description": "NOT EXISTS subquery: sites no officer points at, ordered by siteNumber."
+					},
+					"response": []
+				},
+				{
+					"name": "C3 - Unused donation types",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const names = pm.response.json().map(t => t.name);",
+									"pm.test('Double Red Cells is unused', () => pm.expect(names).to.include('Double Red Cells'));",
+									"pm.test('Types held by officers are not listed', () => {",
+									"  pm.expect(names).to.not.include('Plasma');",
+									"  pm.expect(names).to.not.include('Whole Blood');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donation-types/unused",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donation-types",
+								"unused"
+							]
+						},
+						"description": "officers IS EMPTY, nothing is counted."
+					},
+					"response": []
+				},
+				{
+					"name": "C4 - Donors of a collection officer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const donors = pm.response.json();",
+									"pm.test('DN-00917 is one of the donors', () => pm.expect(donors.map(d => d.donorNumber)).to.include('DN-00917'));",
+									"pm.test('Each donor appears once', () => {",
+									"  const ids = donors.map(d => d.id);",
+									"  pm.expect(new Set(ids).size).to.eql(ids.length);",
+									"});",
+									"pm.test('Sorted by last name', () => {",
+									"  const names = donors.map(d => d.lastName);",
+									"  pm.expect(names).to.eql([...names].sort((a, b) => a.localeCompare(b)));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donors/of-collection-officer/{{seedOfficerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donors",
+								"of-collection-officer",
+								"{{seedOfficerId}}"
+							]
+						},
+						"description": "SELECT DISTINCT d.donor FROM Donation d WHERE d.collectionOfficer.id = :id (path navigation)."
+					},
+					"response": []
+				},
+				{
+					"name": "C4 - Unknown collection officer (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The collection officer with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The collection officer with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donors/of-collection-officer/{{unknownId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donors",
+								"of-collection-officer",
+								"{{unknownId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Part D - Business rules",
+			"description": "Runs on the donation, officer and site created in Part A.",
+			"item": [
+				{
+					"name": "D1 - Save donation dated in the past (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => pm.response.to.have.status(400));",
+									"pm.test('Message is \"Donation date cannot be in the past\"', () => pm.expect(pm.response.json().message).to.eql(\"Donation date cannot be in the past\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/save",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"save"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"donationDate\": \"{{pastDate}}\",\n  \"donor\": {\n    \"id\": \"{{tmpDonorId}}\"\n  },\n  \"collectionOfficer\": {\n    \"id\": \"{{tmpOfficerId}}\"\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D1 - Save donation for an officer already busy that day (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 409', () => pm.response.to.have.status(409));",
+									"pm.test('Message is \"Collection officer already has a donation on that date\"', () => pm.expect(pm.response.json().message).to.eql(\"Collection officer already has a donation on that date\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/save",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"save"
+							]
+						},
+						"description": "The Postman officer already has the PLEDGED donation of Part A on that day.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"donationDate\": \"{{futureDate}}\",\n  \"donor\": {\n    \"id\": \"{{tmpDonorId}}\"\n  },\n  \"collectionOfficer\": {\n    \"id\": \"{{tmpOfficerId}}\"\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D1 - New donation starts as PLEDGED whatever the body says (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 201', () => pm.response.to.have.status(201));",
+									"pm.test('Message is \"Donation saved successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Donation saved successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/save",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"save"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"donationDate\": \"{{futureDate2}}\",\n  \"status\": \"COLLECTED\",\n  \"location\": \"Postman Blood Drive\",\n  \"donor\": {\n    \"id\": \"{{tmpDonorId}}\"\n  },\n  \"collectionOfficer\": {\n    \"id\": \"{{tmpOfficerId}}\"\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D1 - The new donation is PLEDGED",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const created = pm.response.json().find(d => d.donor.id === pm.collectionVariables.get('tmpDonorId'));",
+									"pm.test('Status was forced to PLEDGED', () => pm.expect(created.status).to.eql('PLEDGED'));",
+									"pm.collectionVariables.set('d1DonationId', created.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/between?start={{futureDate2}}&end={{futureDate2}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"between"
+							],
+							"query": [
+								{
+									"key": "start",
+									"value": "{{futureDate2}}"
+								},
+								{
+									"key": "end",
+									"value": "{{futureDate2}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D2 - Change status PLEDGED to SCREENED (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Donation status updated successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Donation status updated successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/{{tmpDonationId}}/status?status=SCREENED",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"{{tmpDonationId}}",
+								"status"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "SCREENED"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D2 - Change status SCREENED back to PLEDGED (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => pm.response.to.have.status(400));",
+									"pm.test('Message is \"Cannot change status from SCREENED to PLEDGED\"', () => pm.expect(pm.response.json().message).to.eql(\"Cannot change status from SCREENED to PLEDGED\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/{{tmpDonationId}}/status?status=PLEDGED",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"{{tmpDonationId}}",
+								"status"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "PLEDGED"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D2 - Change status SCREENED to COLLECTED (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Donation status updated successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Donation status updated successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/{{tmpDonationId}}/status?status=COLLECTED",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"{{tmpDonationId}}",
+								"status"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "COLLECTED"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D2 - Change status COLLECTED to DEFERRED (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => pm.response.to.have.status(400));",
+									"pm.test('Message is \"Cannot change status from COLLECTED to DEFERRED\"', () => pm.expect(pm.response.json().message).to.eql(\"Cannot change status from COLLECTED to DEFERRED\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/{{tmpDonationId}}/status?status=DEFERRED",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"{{tmpDonationId}}",
+								"status"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "DEFERRED"
+								}
+							]
+						},
+						"description": "COLLECTED and DEFERRED are terminal."
+					},
+					"response": []
+				},
+				{
+					"name": "D2 - PUT cannot change the status (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Donation updated successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Donation updated successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/update/{{tmpDonationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"update",
+								"{{tmpDonationId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"donationDate\": \"{{futureDate}}\",\n  \"status\": \"DEFERRED\",\n  \"location\": \"Postman Blood Drive\",\n  \"donor\": {\n    \"id\": \"{{tmpDonorId}}\"\n  },\n  \"collectionOfficer\": {\n    \"id\": \"{{tmpOfficerId}}\"\n  }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D2 - Status is still COLLECTED after the PUT",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('PUT left the status alone', () => pm.expect(pm.response.json().status).to.eql('COLLECTED'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/{{tmpDonationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"{{tmpDonationId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D2 - Unknown donation (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The donation with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The donation with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/{{unknownId}}/status?status=SCREENED",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"{{unknownId}}",
+								"status"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "SCREENED"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D3 - Add donation type to collection officer (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Donation type added to the collection officer\"', () => pm.expect(pm.response.json().message).to.eql(\"Donation type added to the collection officer\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/{{tmpOfficerId}}/donation-types/{{plasmaId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"{{tmpOfficerId}}",
+								"donation-types",
+								"{{plasmaId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D3 - Officer kept the old type and gained the new one",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const ids = pm.response.json().donationTypes.map(t => t.id);",
+									"pm.test('Both types are there', () => {",
+									"  pm.expect(ids).to.include(pm.collectionVariables.get('tmpTypeId'));",
+									"  pm.expect(ids).to.include(pm.collectionVariables.get('plasmaId'));",
+									"  pm.expect(ids.length).to.eql(2);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/{{tmpOfficerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"{{tmpOfficerId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D3 - Add the same donation type again (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 409', () => pm.response.to.have.status(409));",
+									"pm.test('Message is \"The collection officer already has that donation type\"', () => pm.expect(pm.response.json().message).to.eql(\"The collection officer already has that donation type\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/{{tmpOfficerId}}/donation-types/{{plasmaId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"{{tmpOfficerId}}",
+								"donation-types",
+								"{{plasmaId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D3 - Unknown donation type (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The donation type with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The donation type with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/{{tmpOfficerId}}/donation-types/{{unknownId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"{{tmpOfficerId}}",
+								"donation-types",
+								"{{unknownId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D4 - Move collection officer to site 4 (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Collection site changed successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Collection site changed successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/{{tmpOfficerId}}/collection-site?siteNumber=4",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"{{tmpOfficerId}}",
+								"collection-site"
+							],
+							"query": [
+								{
+									"key": "siteNumber",
+									"value": "4"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D4 - The old site is free, site 4 is not",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const numbers = pm.response.json().map(s => s.siteNumber);",
+									"pm.test('Old site freed, site 4 taken', () => {",
+									"  pm.expect(numbers).to.include(Number(pm.collectionVariables.get('tmpSiteNumber')));",
+									"  pm.expect(numbers).to.not.include(4);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-sites/free",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-sites",
+								"free"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D4 - Site 4 is taken for another officer (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 409', () => pm.response.to.have.status(409));",
+									"pm.test('Message is \"That collection site is taken by another collection officer\"', () => pm.expect(pm.response.json().message).to.eql(\"That collection site is taken by another collection officer\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/{{seedOfficer2Id}}/collection-site?siteNumber=4",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"{{seedOfficer2Id}}",
+								"collection-site"
+							],
+							"query": [
+								{
+									"key": "siteNumber",
+									"value": "4"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D4 - Unknown site number (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The collection site with that site number does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The collection site with that site number does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/{{tmpOfficerId}}/collection-site?siteNumber=999",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"{{tmpOfficerId}}",
+								"collection-site"
+							],
+							"query": [
+								{
+									"key": "siteNumber",
+									"value": "999"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D4 - Move the officer back to its own site (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Collection site changed successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Collection site changed successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/{{tmpOfficerId}}/collection-site?siteNumber={{tmpSiteNumber}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"{{tmpOfficerId}}",
+								"collection-site"
+							],
+							"query": [
+								{
+									"key": "siteNumber",
+									"value": "{{tmpSiteNumber}}"
+								}
+							]
+						},
+						"description": "Puts site 4 back to free, as Step 0 wants it."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Part E - Blood units",
+			"description": "The Part A donation is COLLECTED after D2.",
+			"item": [
+				{
+					"name": "E1 - Blood unit for a donation that is not COLLECTED (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => pm.response.to.have.status(400));",
+									"pm.test('Message is \"Blood units are only for COLLECTED donations\"', () => pm.expect(pm.response.json().message).to.eql(\"Blood units are only for COLLECTED donations\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/blood-units/save?donationId={{seedPledgedDonationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"blood-units",
+								"save"
+							],
+							"query": [
+								{
+									"key": "donationId",
+									"value": "{{seedPledgedDonationId}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"component\": \"Whole blood\",\n  \"storageNote\": \"Stored in fridge B\",\n  \"volumeMl\": 450\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "E1 - Save blood unit (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 201', () => pm.response.to.have.status(201));",
+									"pm.test('Message is \"Blood unit saved successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Blood unit saved successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/blood-units/save?donationId={{tmpDonationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"blood-units",
+								"save"
+							],
+							"query": [
+								{
+									"key": "donationId",
+									"value": "{{tmpDonationId}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"component\": \"Whole blood\",\n  \"storageNote\": \"Stored in fridge B\",\n  \"volumeMl\": 450\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "E1 - Unknown donation (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The donation with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The donation with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/blood-units/save?donationId={{unknownId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"blood-units",
+								"save"
+							],
+							"query": [
+								{
+									"key": "donationId",
+									"value": "{{unknownId}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"component\": \"Whole blood\",\n  \"storageNote\": \"Stored in fridge B\",\n  \"volumeMl\": 450\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "E2 - Blood units of donor DN-00917",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const units = pm.response.json();",
+									"pm.test('DN-00917 has blood units', () => pm.expect(units).to.not.be.empty);",
+									"pm.test('Every unit comes from a donation of DN-00917', () =>",
+									"  units.forEach(u => pm.expect(u.donation.donor.donorNumber).to.eql('DN-00917')));",
+									"pm.test('Newest labelled date first', () => {",
+									"  const dates = units.map(u => u.labelledDate);",
+									"  pm.expect(dates).to.eql([...dates].sort().reverse());",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/blood-units/donor/DN-00917",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"blood-units",
+								"donor",
+								"DN-00917"
+							]
+						},
+						"description": "JPQL path navigation b.donation.donor.donorNumber, newest labelledDate first."
+					},
+					"response": []
+				},
+				{
+					"name": "E2 - Blood units of the Postman donor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const units = pm.response.json();",
+									"pm.test('One unit, labelled today', () => {",
+									"  pm.expect(units.length).to.eql(1);",
+									"  pm.expect(units[0].labelledDate).to.eql(pm.collectionVariables.get('today'));",
+									"  pm.expect(units[0].donation.id).to.eql(pm.collectionVariables.get('tmpDonationId'));",
+									"});",
+									"pm.collectionVariables.set('tmpBloodUnitId', units[0].id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/blood-units/donor/PM-{{runId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"blood-units",
+								"donor",
+								"PM-{{runId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "E3 - Delete donation that has blood units (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 409', () => pm.response.to.have.status(409));",
+									"pm.test('Message is \"That donation has blood units, delete them first\"', () => pm.expect(pm.response.json().message).to.eql(\"That donation has blood units, delete them first\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/delete/{{tmpDonationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"delete",
+								"{{tmpDonationId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "E3 - Delete blood unit (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Blood unit deleted successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Blood unit deleted successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/blood-units/delete/{{tmpBloodUnitId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"blood-units",
+								"delete",
+								"{{tmpBloodUnitId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "E3 - Delete blood unit again (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The blood unit with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The blood unit with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/blood-units/delete/{{tmpBloodUnitId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"blood-units",
+								"delete",
+								"{{tmpBloodUnitId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Part F - Reports and bulk updates",
+			"description": "",
+			"item": [
+				{
+					"name": "F1 - Donation count per status",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const rows = pm.response.json();",
+									"pm.test('Rows are [status, count] pairs with a count above 0', () => rows.forEach(([name, count]) => {",
+									"  pm.expect(['PLEDGED', 'SCREENED', 'COLLECTED', 'DEFERRED']).to.include(name);",
+									"  pm.expect(count).to.be.above(0);",
+									"}));",
+									"pm.test('Busiest status first', () => {",
+									"  const counts = rows.map(r => r[1]);",
+									"  pm.expect(counts).to.eql([...counts].sort((a, b) => b - a));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/stats/by-status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"stats",
+								"by-status"
+							]
+						},
+						"description": "JPQL GROUP BY d.status returning List<Object[]>; statuses nobody has are left out."
+					},
+					"response": []
+				},
+				{
+					"name": "F2 - Cancel the Postman officer's day (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"1 donations cancelled\"', () => pm.expect(pm.response.json().message).to.eql(\"1 donations cancelled\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/cancel-day?collectionOfficerId={{tmpOfficerId}}&date={{futureDate2}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"cancel-day"
+							],
+							"query": [
+								{
+									"key": "collectionOfficerId",
+									"value": "{{tmpOfficerId}}"
+								},
+								{
+									"key": "date",
+									"value": "{{futureDate2}}"
+								}
+							]
+						},
+						"description": "One @Modifying JPQL UPDATE: the PLEDGED donation of D1 becomes DEFERRED. On the Step 0 data the same request with Aline (Mukamana) and date=2026-10-20 cancels her PLEDGED donation of that day."
+					},
+					"response": []
+				},
+				{
+					"name": "F2 - Cancel the same day again (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"0 donations cancelled\"', () => pm.expect(pm.response.json().message).to.eql(\"0 donations cancelled\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/cancel-day?collectionOfficerId={{tmpOfficerId}}&date={{futureDate2}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"cancel-day"
+							],
+							"query": [
+								{
+									"key": "collectionOfficerId",
+									"value": "{{tmpOfficerId}}"
+								},
+								{
+									"key": "date",
+									"value": "{{futureDate2}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "F2 - Unknown collection officer (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The collection officer with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The collection officer with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/cancel-day?collectionOfficerId={{unknownId}}&date=2026-10-20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"cancel-day"
+							],
+							"query": [
+								{
+									"key": "collectionOfficerId",
+									"value": "{{unknownId}}"
+								},
+								{
+									"key": "date",
+									"value": "2026-10-20"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Bonus",
+			"description": "",
+			"item": [
+				{
+					"name": "Bonus - Dashboard summary",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const summary = pm.response.json();",
+									"pm.test('Keys in the documented order', () => pm.expect(Object.keys(summary)).to.eql(",
+									"  ['donors', 'collectionOfficers', 'freeCollectionSites', 'donationsToday', 'pledged', 'bloodUnits']));",
+									"pm.test('Every value is a count', () => Object.values(summary).forEach(v => pm.expect(v).to.be.a('number').at.least(0)));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/dashboard/summary",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"dashboard",
+								"summary"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Bonus - Donations page (page=0, size=5, sort=donationDate,desc)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const page = pm.response.json();",
+									"pm.test('First page of five', () => {",
+									"  pm.expect(page.number).to.eql(0);",
+									"  pm.expect(page.size).to.eql(5);",
+									"  pm.expect(page.content.length).to.be.at.most(5);",
+									"  pm.expect(page.totalElements).to.be.at.least(page.content.length);",
+									"});",
+									"pm.test('Newest donation first', () => {",
+									"  const dates = page.content.map(d => d.donationDate);",
+									"  pm.expect(dates).to.eql([...dates].sort().reverse());",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/page?page=0&size=5&sort=donationDate,desc",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"page"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "5"
+								},
+								{
+									"key": "sort",
+									"value": "donationDate,desc"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Cleanup (A2 deletes)",
+			"description": "Deletes everything this run created, in an order no foreign key can block, then checks the counts are back to the snapshot.",
+			"item": [
+				{
+					"name": "A2 - Delete donation (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Donation deleted successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Donation deleted successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/delete/{{d1DonationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"delete",
+								"{{d1DonationId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Delete the Part A donation (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Donation deleted successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Donation deleted successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/delete/{{tmpDonationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"delete",
+								"{{tmpDonationId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Delete donation again (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The donation with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The donation with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donations/delete/{{tmpDonationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donations",
+								"delete",
+								"{{tmpDonationId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Delete donor (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Donor deleted successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Donor deleted successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donors/delete/{{tmpDonorId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donors",
+								"delete",
+								"{{tmpDonorId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Delete donor again (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The donor with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The donor with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donors/delete/{{tmpDonorId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donors",
+								"delete",
+								"{{tmpDonorId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Delete collection officer (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Collection officer deleted successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Collection officer deleted successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/delete/{{tmpOfficerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"delete",
+								"{{tmpOfficerId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Delete collection officer again (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The collection officer with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The collection officer with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-officers/delete/{{tmpOfficerId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-officers",
+								"delete",
+								"{{tmpOfficerId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Delete collection site (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Collection site deleted successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Collection site deleted successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-sites/delete/{{tmpSiteId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-sites",
+								"delete",
+								"{{tmpSiteId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Delete collection site again (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The collection site with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The collection site with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/collection-sites/delete/{{tmpSiteId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"collection-sites",
+								"delete",
+								"{{tmpSiteId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Delete donation type (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Message is \"Donation type deleted successfully\"', () => pm.expect(pm.response.json().message).to.eql(\"Donation type deleted successfully\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donation-types/delete/{{tmpTypeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donation-types",
+								"delete",
+								"{{tmpTypeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A2 - Delete donation type again (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Message is \"The donation type with that id does not exist\"', () => pm.expect(pm.response.json().message).to.eql(\"The donation type with that id does not exist\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/donation-types/delete/{{tmpTypeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"donation-types",
+								"delete",
+								"{{tmpTypeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cleanup - Database is back to the snapshot",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Counts match the snapshot taken in Setup', () =>",
+									"  pm.expect(pm.response.json()).to.eql(JSON.parse(pm.collectionVariables.get('snapshot'))));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/dashboard/summary",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"dashboard",
+								"summary"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// dates are worked out before every request (local time, like the API), so any request can be sent alone",
+					"const day = offset => {",
+					"  const d = new Date();",
+					"  d.setDate(d.getDate() + offset);",
+					"  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');",
+					"};",
+					"pm.collectionVariables.set('today', day(0));",
+					"pm.collectionVariables.set('pastDate', day(-1));",
+					"pm.collectionVariables.set('futureDate', day(60));",
+					"pm.collectionVariables.set('futureDate2', day(61));"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8081"
+		},
+		{
+			"key": "unknownId",
+			"value": "00000000-0000-0000-0000-000000000000"
+		},
+		{
+			"key": "today",
+			"value": ""
+		},
+		{
+			"key": "pastDate",
+			"value": ""
+		},
+		{
+			"key": "futureDate",
+			"value": ""
+		},
+		{
+			"key": "futureDate2",
+			"value": ""
+		},
+		{
+			"key": "runId",
+			"value": ""
+		},
+		{
+			"key": "tmpSiteNumber",
+			"value": ""
+		},
+		{
+			"key": "snapshot",
+			"value": ""
+		},
+		{
+			"key": "seedOfficerId",
+			"value": ""
+		},
+		{
+			"key": "seedOfficer2Id",
+			"value": ""
+		},
+		{
+			"key": "plasmaId",
+			"value": ""
+		},
+		{
+			"key": "seedDonorId",
+			"value": ""
+		},
+		{
+			"key": "seedSite1Id",
+			"value": ""
+		},
+		{
+			"key": "seedPledgedDonationId",
+			"value": ""
+		},
+		{
+			"key": "tmpTypeId",
+			"value": ""
+		},
+		{
+			"key": "tmpSiteId",
+			"value": ""
+		},
+		{
+			"key": "tmpOfficerId",
+			"value": ""
+		},
+		{
+			"key": "tmpDonorId",
+			"value": ""
+		},
+		{
+			"key": "tmpDonationId",
+			"value": ""
+		},
+		{
+			"key": "d1DonationId",
+			"value": ""
+		},
+		{
+			"key": "tmpBloodUnitId",
+			"value": ""
+		}
+	]
+}
