@@ -1,12 +1,14 @@
 package kigali.blood.registry;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import kigali.blood.registry.models.BloodUnit;
 import kigali.blood.registry.models.CollectionOfficer;
 import kigali.blood.registry.models.CollectionSite;
 import kigali.blood.registry.models.Donation;
 import kigali.blood.registry.models.DonationStatus;
 import kigali.blood.registry.models.DonationType;
 import kigali.blood.registry.models.Donor;
+import kigali.blood.registry.repositories.BloodUnitRepository;
 import kigali.blood.registry.repositories.CollectionOfficerRepository;
 import kigali.blood.registry.repositories.CollectionSiteRepository;
 import kigali.blood.registry.repositories.DonationRepository;
@@ -60,9 +62,13 @@ public abstract class ApiTestSupport {
     @Autowired
     protected DonationRepository donationRepo;
 
+    @Autowired
+    protected BloodUnitRepository bloodUnitRepo;
+
     @BeforeEach
     void emptyTables() {
         // children first, so no foreign key points at a row that is already gone
+        bloodUnitRepo.deleteAll();
         donationRepo.deleteAll();
         collectionOfficerRepo.deleteAll();
         donorRepo.deleteAll();
@@ -129,5 +135,15 @@ public abstract class ApiTestSupport {
         donation.setStatus(status);
         donation.setLocation("Kigali Central Site");
         return donationRepo.save(donation);
+    }
+
+    protected BloodUnit bloodUnit(Donation donation, String component, LocalDate labelledDate) {
+        BloodUnit bloodUnit = new BloodUnit();
+        bloodUnit.setDonation(donation);
+        bloodUnit.setComponent(component);
+        bloodUnit.setStorageNote("Stored in fridge B");
+        bloodUnit.setVolumeMl(450);
+        bloodUnit.setLabelledDate(labelledDate);
+        return bloodUnitRepo.save(bloodUnit);
     }
 }

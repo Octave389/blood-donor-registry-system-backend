@@ -5,6 +5,7 @@ import kigali.blood.registry.models.CollectionOfficer;
 import kigali.blood.registry.models.Donation;
 import kigali.blood.registry.models.DonationStatus;
 import kigali.blood.registry.models.Donor;
+import kigali.blood.registry.repositories.BloodUnitRepository;
 import kigali.blood.registry.repositories.CollectionOfficerRepository;
 import kigali.blood.registry.repositories.DonationRepository;
 import kigali.blood.registry.repositories.DonorRepository;
@@ -33,8 +34,11 @@ public class DonationService {
     public static final String PAST_DATE = "Donation date cannot be in the past";
     public static final String OFFICER_BUSY = "Collection officer already has a donation on that date";
     public static final String STATUS_UPDATED = "Donation status updated successfully";
+    public static final String HAS_BLOOD_UNITS = "That donation has blood units, delete them first";
 
     private final DonationRepository donationRepo;
+
+    private final BloodUnitRepository bloodUnitRepo;
 
     private final DonorRepository donorRepo;
 
@@ -181,6 +185,11 @@ public class DonationService {
 
         if (existing == null) {
             return NOT_FOUND;
+        }
+
+        // E3
+        if (bloodUnitRepo.existsByDonationId(id)) {
+            return HAS_BLOOD_UNITS;
         }
 
         donationRepo.delete(existing);

@@ -124,6 +124,8 @@ public class DonationController {
 
         if (message.equals(DonationService.DELETED)) {
             return ApiResponses.message(message, HttpStatus.OK);
+        } else if (message.equals(DonationService.HAS_BLOOD_UNITS)) {
+            return ApiResponses.message(message, HttpStatus.CONFLICT);
         } else {
             return ApiResponses.message(message, HttpStatus.NOT_FOUND);
         }

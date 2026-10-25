@@ -1,11 +1,13 @@
 package kigali.blood.registry.config;
 
+import kigali.blood.registry.models.BloodUnit;
 import kigali.blood.registry.models.CollectionOfficer;
 import kigali.blood.registry.models.CollectionSite;
 import kigali.blood.registry.models.Donation;
 import kigali.blood.registry.models.DonationStatus;
 import kigali.blood.registry.models.DonationType;
 import kigali.blood.registry.models.Donor;
+import kigali.blood.registry.repositories.BloodUnitRepository;
 import kigali.blood.registry.repositories.CollectionOfficerRepository;
 import kigali.blood.registry.repositories.CollectionSiteRepository;
 import kigali.blood.registry.repositories.DonationRepository;
@@ -47,12 +49,14 @@ public class DataSeeder implements CommandLineRunner {
 
     private final DonationRepository donationRepo;
 
+    private final BloodUnitRepository bloodUnitRepo;
+
     @Override
     @Transactional
     public void run(String... args) {
 
         long existingRows = donationTypeRepo.count() + collectionSiteRepo.count() + collectionOfficerRepo.count()
-                + donorRepo.count() + donationRepo.count();
+                + donorRepo.count() + donationRepo.count() + bloodUnitRepo.count();
 
         if (existingRows > 0) {
             log.info("Seed skipped: the database already holds data");
@@ -83,9 +87,9 @@ public class DataSeeder implements CommandLineRunner {
 
         // 10 donations over Oct/Nov 2026 with all four statuses; DN-00917 has 3 donations and
         // Aline has 2 donations on 2026-10-20, one of them DEFERRED
-        donation("2026-10-05", jeanPaul, aline, COLLECTED, "Kigali Central Site");
-        donation("2026-10-12", divine, eric, COLLECTED, "Huye Regional Site");
-        donation("2026-10-15", jeanPaul, grace, COLLECTED, "Musanze Regional Site");
+        Donation first = donation("2026-10-05", jeanPaul, aline, COLLECTED, "Kigali Central Site");
+        Donation second = donation("2026-10-12", divine, eric, COLLECTED, "Huye Regional Site");
+        Donation third = donation("2026-10-15", jeanPaul, grace, COLLECTED, "Musanze Regional Site");
         donation("2026-10-20", patrick, aline, DEFERRED, "Kigali Central Site");
         donation("2026-10-20", claudine, aline, PLEDGED, "Kigali Central Site");
         donation("2026-10-28", samuel, eric, SCREENED, "University of Rwanda Huye Campus");
@@ -94,9 +98,16 @@ public class DataSeeder implements CommandLineRunner {
         donation("2026-11-17", jeanPaul, aline, PLEDGED, "Kigali Convention Centre Blood Drive");
         donation("2026-11-24", patrick, eric, SCREENED, "Huye Regional Site");
 
-        log.info("Seed loaded: {} donation types, {} collection sites, {} collection officers, {} donors, {} donations",
+        // blood units of the COLLECTED donations, labelled on the day the blood was taken;
+        // DN-00917's units come from two different donations (E2)
+        bloodUnit(first, "Whole blood", "Stored in fridge B", 450);
+        bloodUnit(third, "Plasma", "Frozen at -30C in freezer 2", 250);
+        bloodUnit(second, "Platelets", "Kept on the agitator at 22C", 300);
+
+        log.info("Seed loaded: {} donation types, {} collection sites, {} collection officers, {} donors, "
+                        + "{} donations, {} blood units",
                 donationTypeRepo.count(), collectionSiteRepo.count(), collectionOfficerRepo.count(),
-                donorRepo.count(), donationRepo.count());
+                donorRepo.count(), donationRepo.count(), bloodUnitRepo.count());
     }
 
     private DonationType donationType(String name) {
@@ -142,5 +153,15 @@ public class DataSeeder implements CommandLineRunner {
         donation.setStatus(status);
         donation.setLocation(location);
         return donationRepo.save(donation);
+    }
+
+    private void bloodUnit(Donation donation, String component, String storageNote, int volumeMl) {
+        BloodUnit bloodUnit = new BloodUnit();
+        bloodUnit.setDonation(donation);
+        bloodUnit.setComponent(component);
+        bloodUnit.setStorageNote(storageNote);
+        bloodUnit.setVolumeMl(volumeMl);
+        bloodUnit.setLabelledDate(donation.getDonationDate());
+        bloodUnitRepo.save(bloodUnit);
     }
 }
